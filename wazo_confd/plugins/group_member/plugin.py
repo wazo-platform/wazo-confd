@@ -1,6 +1,7 @@
-# Copyright 2016-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from xivo_dao.resources.context import dao as context_dao
 from xivo_dao.resources.group import dao as group_dao
 from xivo_dao.resources.user import dao as user_dao
 
@@ -26,5 +27,5 @@ class Plugin:
             '/groups/<int:group_uuid>/members/extensions',
             '/groups/<uuid:group_uuid>/members/extensions',
             endpoint='group_member_extensions',
-            resource_class_args=(service, group_dao),
+            resource_class_args=(service, group_dao, context_dao),
         )

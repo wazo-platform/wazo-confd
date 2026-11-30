@@ -5,7 +5,6 @@ from flask import request
 from xivo_dao.alchemy.queuemember import QueueMember
 from xivo_dao.helpers import errors
 from xivo_dao.helpers.exception import NotFoundError
-from xivo_dao.resources.context import dao as context_dao
 
 from wazo_confd.auth import required_acl
 from wazo_confd.helpers.restful import ConfdResource
@@ -66,6 +65,10 @@ class GroupMemberUserItem(GroupMemberItem):
 class GroupMemberExtensionItem(GroupMemberItem):
     schema = GroupExtensionsSchema
 
+    def __init__(self, service, group_dao, context_dao):
+        super().__init__(service, group_dao)
+        self.context_dao = context_dao
+
     @required_acl('confd.groups.{group_uuid}.members.extensions.update')
     def put(self, group_uuid):
         tenant_uuids = self._build_tenant_list({'recurse': True})
@@ -86,7 +89,7 @@ class GroupMemberExtensionItem(GroupMemberItem):
 
     def _check_context(self, context_name, tenant_uuids):
         try:
-            context_dao.get_by_name(context_name, tenant_uuids=tenant_uuids)
+            self.context_dao.get_by_name(context_name, tenant_uuids=tenant_uuids)
         except NotFoundError as e:
             raise errors.param_not_found('extensions', 'Context', **e.metadata)
 
