@@ -1,4 +1,4 @@
-# Copyright 2017-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2017-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from flask import request
@@ -31,6 +31,7 @@ class GroupsIDUUIDSchema(BaseSchema):
 
 
 class UserGroupItem(ConfdResource):
+    has_tenant_uuid = True
     schema = GroupsIDUUIDSchema
 
     def __init__(self, service, middleware):
@@ -40,5 +41,8 @@ class UserGroupItem(ConfdResource):
 
     @required_acl('confd.users.{user_id}.groups.update')
     def put(self, user_id):
-        self._middleware.associate_all_groups(request.get_json(force=True), user_id)
+        tenant_uuids = self._build_tenant_list({'recurse': True})
+        self._middleware.associate_all_groups(
+            request.get_json(force=True), user_id, tenant_uuids
+        )
         return '', 204
