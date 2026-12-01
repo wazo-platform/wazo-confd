@@ -1,4 +1,4 @@
-# Copyright 2016-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import logging
@@ -8,6 +8,7 @@ from marshmallow.utils import get_value
 from marshmallow.validate import Length, OneOf
 
 from wazo_confd.helpers.mallow import (
+    AsteriskLine,
     BaseSchema,
     Link,
     ListLink,
@@ -56,7 +57,7 @@ class _BaseSIPSchema(BaseSchema):
     uuid = fields.UUID(dump_only=True)
     tenant_uuid = fields.UUID(dump_only=True)
     name = fields.String(validate=PJSIPSection())
-    label = fields.String(validate=Length(max=128), allow_none=True)
+    label = fields.String(validate=[Length(max=128), AsteriskLine()], allow_none=True)
 
     aor_section_options = OptionsField()
     auth_section_options = OptionsField()

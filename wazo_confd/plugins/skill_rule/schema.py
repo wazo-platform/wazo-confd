@@ -1,10 +1,10 @@
-# Copyright 2018-2022 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2018-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from marshmallow import fields, post_load, pre_dump
 from marshmallow.validate import Length
 
-from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink, Nested
+from wazo_confd.helpers.mallow import AsteriskLine, BaseSchema, Link, ListLink, Nested
 
 
 class SkillRuleSchema(BaseSchema):
@@ -16,7 +16,7 @@ class SkillRuleSchema(BaseSchema):
 
 
 class SkillRuleRuleSchema(BaseSchema):
-    definition = fields.String(required=True)
+    definition = fields.String(validate=AsteriskLine(), required=True)
 
     @post_load
     def remove_envelope(self, data, **kwargs):

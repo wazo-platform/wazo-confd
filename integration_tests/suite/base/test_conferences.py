@@ -1,4 +1,4 @@
-# Copyright 2016-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from hamcrest import (
@@ -45,6 +45,7 @@ def test_put_errors(conference):
 
 
 def error_checks(url):
+    s.check_control_characters_refused(url, 'music_on_hold')
     s.check_bogus_field_returns_error(url, 'name', True)
     s.check_bogus_field_returns_error(url, 'name', 1234)
     s.check_bogus_field_returns_error(url, 'name', s.random_string(129))

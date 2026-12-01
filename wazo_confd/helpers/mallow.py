@@ -155,6 +155,13 @@ class PJSIPSection(AsteriskSection):
     DEFAULT_RESERVED_NAMES = ['global', 'system']
 
 
+def AsteriskLine() -> validate.Regexp:
+    # \Z, not $: $ also matches before a final newline
+    return validate.Regexp(
+        r'^[^\x00-\x1f\x7f-\x9f]*\Z', error='Must not contain control characters'
+    )
+
+
 def PhoneNumber(**kwargs) -> fields.String:
     """
     marshmallow field constructor for phone numbers

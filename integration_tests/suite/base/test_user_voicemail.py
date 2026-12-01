@@ -1,4 +1,4 @@
-# Copyright 2016-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from hamcrest import assert_that, contains_inanyorder, has_entries, has_items
@@ -8,7 +8,7 @@ from ..helpers import errors as e
 from ..helpers import fixtures
 from ..helpers import helpers as h
 from ..helpers import scenarios as s
-from ..helpers.config import MAIN_TENANT, SUB_TENANT
+from ..helpers.config import CONTEXT, MAIN_TENANT, SUB_TENANT
 from . import confd
 
 FAKE_ID = 999999999
@@ -30,6 +30,14 @@ def test_dissociate_errors(user, voicemail):
     fake_user = confd.users(FAKE_ID).voicemails.delete
 
     s.check_resource_not_found(fake_user, 'User')
+
+
+@fixtures.user()
+def test_create_control_character_errors(user):
+    url = confd.users(user['uuid']).voicemails.post
+    body = {'name': 'vm', 'number': s.random_digits(9), 'context': CONTEXT}
+    for field in ('name', 'email', 'pager'):
+        s.check_control_characters_refused(url, field, body)
 
 
 @fixtures.user()
