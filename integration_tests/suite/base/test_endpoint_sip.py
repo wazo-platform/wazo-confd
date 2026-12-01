@@ -59,6 +59,7 @@ def test_put_errors(sip):
 
 
 def error_checks(url):
+    s.check_control_characters_refused(url, 'label')
     s.check_bogus_field_returns_error(url, 'name', 42)
     s.check_bogus_field_returns_error(url, 'name', 'a' * 80)
     s.check_bogus_field_returns_error(url, 'name', 'global')

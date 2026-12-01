@@ -1,4 +1,4 @@
-# Copyright 2016-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import unittest
@@ -6,7 +6,7 @@ import unittest
 from hamcrest import assert_that, calling, equal_to, raises
 from marshmallow import ValidationError
 
-from wazo_confd.helpers.mallow import AsteriskSection, StrictBoolean
+from wazo_confd.helpers.mallow import AsteriskLine, AsteriskSection, StrictBoolean
 
 
 class TestStrictBolean(unittest.TestCase):
@@ -44,3 +44,20 @@ class TestAsteriskSection(unittest.TestCase):
             assert_that(
                 calling(self.validator).with_args(value), raises(ValidationError)
             )
+
+
+class TestAsteriskLine(unittest.TestCase):
+    def setUp(self):
+        self.validator = AsteriskLine()
+
+    def test_control_characters_are_refused(self):
+        for char in ['\n', '\r', '\t', '\x00', '\x1b', '\x7f', '\x85', '\x9f']:
+            for value in [f'Sales{char}desk', f'Sales{char}']:
+                assert_that(
+                    calling(self.validator).with_args(value), raises(ValidationError)
+                )
+
+    def test_letters_of_any_script_are_accepted(self):
+        values = ['', 'Support Queue', 'Service après-vente', '客服', 'tt-monkeys']
+        for value in values:
+            assert_that(self.validator(value), equal_to(value))

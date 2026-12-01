@@ -2,6 +2,9 @@
 
 ## 26.12
 
+* Routes writing free-text fields to the Asterisk configuration now return 400 on control
+  characters (C0, DEL, C1)
+* Fields checked against a pattern now return 400 when the value ends with a line break
 * These endpoints return 404 when the resource in the URL is outside the `Wazo-Tenant` tenant
   and its sub-tenants: `GET /1.1/users/{user_uuid}/lines/{line_id}/associated/endpoints/sip`,
   `PUT /1.1/users/{user_id}/lines`, `GET` and `PUT /1.1/users/{user_id}/fallbacks`,

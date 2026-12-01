@@ -1,10 +1,10 @@
-# Copyright 2016-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from marshmallow import fields
 from marshmallow.validate import Length, Predicate, Range
 
-from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink, Nested
+from wazo_confd.helpers.mallow import AsteriskLine, BaseSchema, Link, ListLink, Nested
 
 
 class ConferenceSchema(BaseSchema):
@@ -24,7 +24,9 @@ class ConferenceSchema(BaseSchema):
     announce_join_leave = fields.Boolean()
     announce_user_count = fields.Boolean()
     announce_only_user = fields.Boolean()
-    music_on_hold = fields.String(allow_none=True, validate=Length(max=128))
+    music_on_hold = fields.String(
+        allow_none=True, validate=[Length(max=128), AsteriskLine()]
+    )
     links = ListLink(Link('conferences'))
 
     extensions = Nested(

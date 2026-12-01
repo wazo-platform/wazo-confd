@@ -1,4 +1,4 @@
-# Copyright 2018-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2018-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from marshmallow import fields, post_dump, post_load
@@ -6,7 +6,14 @@ from marshmallow.validate import Length, NoneOf, OneOf, Range, Regexp
 from xivo_dao.alchemy.dialaction import Dialaction
 
 from wazo_confd.helpers.destination import DestinationField
-from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink, Nested, StrictBoolean
+from wazo_confd.helpers.mallow import (
+    AsteriskLine,
+    BaseSchema,
+    Link,
+    ListLink,
+    Nested,
+    StrictBoolean,
+)
 
 NAME_REGEX = r'^[-_.a-zA-Z0-9]+$'
 
@@ -18,7 +25,7 @@ class QueueSchema(BaseSchema):
         validate=(Regexp(NAME_REGEX), NoneOf(['general']), Length(max=128)),
         required=True,
     )
-    label = fields.String(validate=Length(max=128), load_default=None)
+    label = fields.String(validate=[Length(max=128), AsteriskLine()], load_default=None)
     data_quality = StrictBoolean(attribute='data_quality_bool')
     dtmf_hangup_callee_enabled = StrictBoolean()
     dtmf_hangup_caller_enabled = StrictBoolean()
