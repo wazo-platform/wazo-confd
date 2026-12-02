@@ -143,7 +143,7 @@ def test_nested_voicemail_name_control_character_errors(user):
 
     for request in (confd.users.post, put):
         s.check_control_characters_refused(
-            request, 'voicemail', {'firstname': 'Jôhn'}, wrap=voicemail
+            request, 'voicemail', {'firstname': 'Jôhn'}, wrap=voicemail, name='name'
         )
 
 
