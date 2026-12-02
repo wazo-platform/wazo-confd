@@ -86,6 +86,12 @@ def test_post_errors(user):
 
     s.check_bogus_field_returns_error(url.post, 'name', 123)
     s.check_bogus_field_returns_error(url.post, 'name', 'invalid regex')
+    s.check_bogus_field_returns_error(
+        url.post,
+        'name',
+        'name\n',
+        message="name: ['String does not match expected pattern.']",
+    )
     s.check_bogus_field_returns_error(url.post, 'name', 'general')
     s.check_bogus_field_returns_error(url.post, 'name', True)
     s.check_bogus_field_returns_error(url.post, 'name', None)

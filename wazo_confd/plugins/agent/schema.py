@@ -1,4 +1,4 @@
-# Copyright 2018-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2018-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from marshmallow import fields, post_dump
@@ -6,7 +6,7 @@ from marshmallow.validate import Length, Regexp
 
 from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink, Nested
 
-NUMBER_REGEX = r"^[0-9\*#]{1,40}$"
+NUMBER_REGEX = r"^[0-9\*#]{1,40}\Z"
 
 
 class AgentSchema(BaseSchema):

@@ -124,7 +124,7 @@ class PJSIPSectionOption(fields.List):
 
 
 class AsteriskSection:
-    DEFAULT_REGEX = re.compile(r'^[-_.a-zA-Z0-9]+$')
+    DEFAULT_REGEX = re.compile(r'^[-_.a-zA-Z0-9]+\Z')
     DEFAULT_RESERVED_NAMES = ['general']
 
     def __init__(self, max_length=79, regex=None, reserved_names=None):
@@ -171,7 +171,7 @@ def PhoneNumber(**kwargs) -> fields.String:
         validate=[
             validate.Length(min=1, max=128),
             validate.Regexp(
-                r'^\+?[0-9]+$', error='not a valid digit-only phone number'
+                r'^\+?[0-9]+\Z', error='not a valid digit-only phone number'
             ),
         ],
         **kwargs,

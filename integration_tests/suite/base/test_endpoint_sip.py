@@ -74,6 +74,9 @@ def error_checks(url):
     s.check_bogus_field_returns_error(url, 'name', 'a' * 80)
     s.check_bogus_field_returns_error(url, 'name', 'global')
     s.check_bogus_field_returns_error(url, 'name', 'system')
+    s.check_bogus_field_returns_error(
+        url, 'name', 'name\n', message="name: ['Not a valid Asterisk section name']"
+    )
     s.check_bogus_field_returns_error(url, 'transport', {'uuid': FAKE_UUID})
     s.check_bogus_field_returns_error(
         url, 'aor_section_options', [['one', 'two', 'three']]

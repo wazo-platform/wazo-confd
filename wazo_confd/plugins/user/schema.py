@@ -28,11 +28,11 @@ from wazo_confd.plugins.line.schema import LineSchema
 
 from .sub_resources.schema import ServicesSchema
 
-MOBILE_PHONE_NUMBER_REGEX = r"^\+?[0-9\*#]+$"
-CALLER_ID_REGEX = r'^"(.*)"( <\+?\d+>)?$'
-USERNAME_REGEX = r"^[a-zA-Z0-9-\._~\!\$&\'\(\)\*\+,;=%@]{2,254}$"
-PASSWORD_REGEX = r"^[a-zA-Z0-9-\._~\!\$&\'\(\)\*\+,;=%]{4,64}$"
-CALL_PERMISSION_PASSWORD_REGEX = r"^[0-9#\*]{1,16}$"
+MOBILE_PHONE_NUMBER_REGEX = r"^\+?[0-9\*#]+\Z"
+CALLER_ID_REGEX = r'^"(.*)"( <\+?\d+>)?\Z'
+USERNAME_REGEX = r"^[a-zA-Z0-9-\._~\!\$&\'\(\)\*\+,;=%@]{2,254}\Z"
+PASSWORD_REGEX = r"^[a-zA-Z0-9-\._~\!\$&\'\(\)\*\+,;=%]{4,64}\Z"
+CALL_PERMISSION_PASSWORD_REGEX = r"^[0-9#\*]{1,16}\Z"
 
 
 def validate_outgoing_caller_id(value: str) -> None:

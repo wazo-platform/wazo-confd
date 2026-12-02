@@ -6,7 +6,7 @@ from marshmallow.validate import Length, OneOf, Regexp
 
 from wazo_confd.helpers.mallow import AsteriskLine, BaseSchema, Link, ListLink, Nested
 
-NAME_REGEX = r"^[a-zA-Z0-9_-]{1,40}$"
+NAME_REGEX = r"^[a-zA-Z0-9_-]{1,40}\Z"
 
 
 class IAXSchema(BaseSchema):

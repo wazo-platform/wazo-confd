@@ -103,6 +103,12 @@ def error_checks(url):
     s.check_control_characters_refused(
         url, 'options', wrap=lambda value: [[value, 'x']], name='0'
     )
+    s.check_bogus_field_returns_error(
+        url,
+        'number',
+        '1000\n',
+        message="number: ['String does not match expected pattern.']",
+    )
     s.check_bogus_field_returns_error(url, 'options', 'string')
     s.check_bogus_field_returns_error(url, 'options', 1234)
     s.check_bogus_field_returns_error(url, 'options', True)
