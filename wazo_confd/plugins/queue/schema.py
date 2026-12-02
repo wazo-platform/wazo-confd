@@ -39,8 +39,12 @@ class QueueSchema(BaseSchema):
     timeout = fields.Integer(validate=Range(min=0), allow_none=True)
     announce_hold_time_on_entry = StrictBoolean()
     ignore_forward = StrictBoolean(attribute='ignore_forward_bool')
-    preprocess_subroutine = fields.String(validate=Length(max=79), allow_none=True)
-    music_on_hold = fields.String(validate=Length(max=128), allow_none=True)
+    preprocess_subroutine = fields.String(
+        validate=[Length(max=79), AsteriskLine()], allow_none=True
+    )
+    music_on_hold = fields.String(
+        validate=[Length(max=128), AsteriskLine()], allow_none=True
+    )
     wait_time_threshold = fields.Integer(validate=Range(min=0), allow_none=True)
     wait_time_destination = DestinationField(allow_none=True)
     wait_ratio_threshold = fields.Float(validate=Range(min=0), allow_none=True)
@@ -48,7 +52,9 @@ class QueueSchema(BaseSchema):
     caller_id_mode = fields.String(
         validate=OneOf(['prepend', 'overwrite', 'append']), allow_none=True
     )
-    caller_id_name = fields.String(validate=Length(max=80), allow_none=True)
+    caller_id_name = fields.String(
+        validate=[Length(max=80), AsteriskLine()], allow_none=True
+    )
     mark_answered_elsewhere = StrictBoolean(attribute='mark_answered_elsewhere_bool')
     enabled = StrictBoolean()
     options = fields.List(
