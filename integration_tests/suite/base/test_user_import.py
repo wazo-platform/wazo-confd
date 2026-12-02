@@ -309,6 +309,37 @@ def test_given_voicemail_name_has_control_character_then_error_returned():
         )
 
 
+def test_given_user_name_has_control_character_then_error_returned():
+    for column in ("firstname", "lastname"):
+        for value in ("Jôey\rextra = line", "Jôey\tPaul"):
+            csv = [{"firstname": "Jôey", column: value}]
+
+            response = client.post("/users/import", csv)
+            assert_error(
+                response,
+                has_error_field(f"'{column}': ['Must not contain control characters']"),
+            )
+
+
+def test_given_sip_secret_has_control_character_then_error_returned():
+    for value in ("secret\rtype = x", "secret\tx"):
+        csv = [
+            {
+                "firstname": "Jôey",
+                "line_protocol": "sip",
+                "context": config.CONTEXT,
+                "sip_username": s.random_string(10),
+                "sip_secret": value,
+            }
+        ]
+
+        response = client.post("/users/import", csv)
+        assert_error(
+            response,
+            has_error_field("{1: ['Must not contain control characters']}"),
+        )
+
+
 @pytest.mark.skip(reason='PUT has been disabled')
 @fixtures.csv_entry(voicemail=True)
 def test_update_voicemail_contains_error_then_error_returned(entry):
