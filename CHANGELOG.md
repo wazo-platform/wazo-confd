@@ -2,21 +2,23 @@
 
 ## 26.12
 
-* These fields now return 400 when they contain a control character, a line break or a tab
+* These fields now return 400 when they contain a control character, line breaks and tabs
   included:
   * `label`, `music_on_hold`, `preprocess_subroutine` and `caller_id_name` of
     `POST /1.1/queues` and `PUT /1.1/queues/{queue_id}`
   * `music_on_hold`, `preprocess_subroutine` and `caller_id_name` of `POST /1.1/groups` and
     `PUT /1.1/groups/{group_uuid}`
   * `music_on_hold` of `POST /1.1/parkinglots` and `PUT /1.1/parkinglots/{parking_lot_id}`
-  * `firstname`, `lastname`, `music_on_hold` and `preprocess_subroutine` of `POST /1.1/users`,
-    `PUT /1.1/users/{user_id}` and `POST /1.1/users/import`
+  * `firstname`, `lastname`, `music_on_hold` and `preprocess_subroutine` of `POST /1.1/users`
+    and `PUT /1.1/users/{user_id}`
   * `recording_start` and `recording_stop` of `PUT /1.1/recordings/announcements`
   * `greeting_sound`, `menu_sound`, `invalid_sound` and `abort_sound` of `POST /1.1/ivr` and
     `PUT /1.1/ivr/{ivr_id}`
   * `name`, `email` and `pager` of `POST /1.1/voicemails`, `PUT /1.1/voicemails/{voicemail_id}`,
-    `POST /1.1/users/{user_id}/voicemails` and `POST /1.1/users/import`
-  * the `voicemail` `name` of `POST /1.1/users` and `PUT /1.1/users/{user_id}`
+    `POST /1.1/users/{user_id}/voicemails`, and of the nested `voicemail` of `POST /1.1/users`
+    and `PUT /1.1/users/{user_id}`
+  * the `firstname`, `lastname`, `voicemail_name`, `voicemail_email`, `sip_username` and
+    `sip_secret` columns of `POST /1.1/users/import`
   * `application` of `POST /1.1/moh` and `PUT /1.1/moh/{moh_uuid}`
   * `name` of `POST /1.1/meetings`, `PUT /1.1/meetings/{meeting_uuid}` and their
     `/1.1/users/me/meetings` equivalents
