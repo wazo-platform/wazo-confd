@@ -15,7 +15,7 @@ from wazo_confd.helpers.mallow import (
     StrictBoolean,
 )
 
-NAME_REGEX = r'^[-_.a-zA-Z0-9]+$'
+NAME_REGEX = r'^[-_.a-zA-Z0-9]+\Z'
 
 
 class QueueSchema(BaseSchema):

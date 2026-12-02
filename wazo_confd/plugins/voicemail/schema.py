@@ -14,8 +14,8 @@ from wazo_confd.helpers.mallow import (
 )
 from wazo_confd.helpers.validator import LANGUAGE_REGEX
 
-NUMBER_REGEX = r"^[0-9]{1,40}$"
-PASSWORD_REGEX = r"^[0-9]{1,80}$"
+NUMBER_REGEX = r"^[0-9]{1,40}\Z"
+PASSWORD_REGEX = r"^[0-9]{1,80}\Z"
 
 
 class VoicemailSchema(BaseSchema):

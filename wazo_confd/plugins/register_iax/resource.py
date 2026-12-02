@@ -23,13 +23,13 @@ REGISTER_REGEX = re.compile(
     (?::(?P<remote_port>\d*))?
     (?:/(?P<callback_extension>[^?]*))?
     (?:\?(?P<callback_context>.*))?
-    $''',
+    \Z''',
     re.VERBOSE,
 )
 
-INVALID_CHAR = r'^[^:/ ]*$'
-INVALID_REMOTE_HOST = r'^[^:/? ]*$'
-INVALID_CALLBACK_EXTENSION = r'^[^? ]*$'
+INVALID_CHAR = r'^[^:/ ]*\Z'
+INVALID_REMOTE_HOST = r'^[^:/? ]*\Z'
+INVALID_CALLBACK_EXTENSION = r'^[^? ]*\Z'
 
 
 class RegisterIAXSchema(BaseSchema):

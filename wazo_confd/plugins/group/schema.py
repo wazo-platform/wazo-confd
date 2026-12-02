@@ -17,7 +17,7 @@ from wazo_confd.helpers.mallow import (
 
 # The label is going to end in queues.conf and used in agi.verbose calls.
 # Try not to be too permissive with it
-LABEL_REGEX = r'^[-_.a-zA-Z0-9 ]+$'
+LABEL_REGEX = r'^[-_.a-zA-Z0-9 ]+\Z'
 
 logger = logging.getLogger(__name__)
 

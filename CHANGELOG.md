@@ -29,6 +29,8 @@
     `POST /1.1/endpoints/sccp`, `POST /1.1/endpoints/iax` and their `PUT` equivalents
   * the keys and values of every `*_section_options` of `POST /1.1/endpoints/sip`,
     `PUT /1.1/endpoints/sip/{sip_uuid}` and their `/1.1/endpoints/sip/templates` equivalents
+* Fields checked against a pattern, such as `number` of `POST /1.1/voicemails` or `name` of
+  `POST /1.1/endpoints/sip`, now return 400 when the value ends with a line break.
 * These endpoints return 404 when the resource in the URL is outside the `Wazo-Tenant` tenant
   and its sub-tenants: `GET /1.1/users/{user_uuid}/lines/{line_id}/associated/endpoints/sip`,
   `PUT /1.1/users/{user_id}/lines`, `GET` and `PUT /1.1/users/{user_id}/fallbacks`,

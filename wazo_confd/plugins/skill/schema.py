@@ -1,4 +1,4 @@
-# Copyright 2018-2022 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2018-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from marshmallow import fields, post_dump
@@ -6,7 +6,7 @@ from marshmallow.validate import Length, Regexp
 
 from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink, Nested
 
-NAME_REGEX = r'^[-_.a-zA-Z0-9]+$'
+NAME_REGEX = r'^[-_.a-zA-Z0-9]+\Z'
 
 
 class SkillSchema(BaseSchema):

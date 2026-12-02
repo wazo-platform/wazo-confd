@@ -100,6 +100,12 @@ def error_checks(url):
     s.check_bogus_field_returns_error(url, 'ask_password', {})
     s.check_bogus_field_returns_error(url, 'ask_password', [])
     s.check_option_control_characters_refused(url, 'options')
+    s.check_bogus_field_returns_error(
+        url,
+        'number',
+        '1000\n',
+        message="number: ['String does not match expected pattern.']",
+    )
     s.check_bogus_field_returns_error(url, 'options', 'string')
     s.check_bogus_field_returns_error(url, 'options', 1234)
     s.check_bogus_field_returns_error(url, 'options', True)
