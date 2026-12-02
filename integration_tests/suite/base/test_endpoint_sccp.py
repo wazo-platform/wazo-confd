@@ -1,4 +1,4 @@
-# Copyright 2015-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2015-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from hamcrest import (
@@ -50,6 +50,7 @@ def test_put_errors(sccp):
 
 
 def error_checks(url):
+    s.check_option_control_characters_refused(url, 'options')
     s.check_bogus_field_returns_error(url, 'options', 123)
     s.check_bogus_field_returns_error(url, 'options', None)
     s.check_bogus_field_returns_error(url, 'options', {})

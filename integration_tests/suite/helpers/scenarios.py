@@ -85,6 +85,16 @@ def check_control_characters_refused(
         response.assert_match(400, regex)
 
 
+def check_option_control_characters_refused(request, field, required_field=None):
+    # an option is a [key, value] pair: its errors are keyed by index 0 or 1
+    check_control_characters_refused(
+        request, field, required_field, wrap=lambda value: [[value, 'x']], name='0'
+    )
+    check_control_characters_refused(
+        request, field, required_field, wrap=lambda value: [['x', value]], name='1'
+    )
+
+
 def check_bogus_field_returns_error_matching_regex(request, field, bogus, regex):
     response = request({field: bogus})
     response.assert_match(400, re.compile(regex))

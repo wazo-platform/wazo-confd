@@ -19,6 +19,10 @@
   * `rules[].definition` of `POST /1.1/queues/skillrules` and
     `PUT /1.1/queues/skillrules/{skillrule_id}`
   * `music_on_hold` of `POST /1.1/conferences` and `PUT /1.1/conferences/{conference_id}`
+  * the keys and values of `options` of `POST /1.1/voicemails`, `POST /1.1/queues`,
+    `POST /1.1/endpoints/sccp`, `POST /1.1/endpoints/iax` and their `PUT` equivalents
+  * the keys and values of every `*_section_options` of `POST /1.1/endpoints/sip`,
+    `PUT /1.1/endpoints/sip/{sip_uuid}` and their `/1.1/endpoints/sip/templates` equivalents
 * These endpoints return 404 when the resource in the URL is outside the `Wazo-Tenant` tenant
   and its sub-tenants: `GET /1.1/users/{user_uuid}/lines/{line_id}/associated/endpoints/sip`,
   `PUT /1.1/users/{user_id}/lines`, `GET` and `PUT /1.1/users/{user_id}/fallbacks`,

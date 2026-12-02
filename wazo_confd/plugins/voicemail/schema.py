@@ -34,7 +34,9 @@ class VoicemailSchema(BaseSchema):
     delete_messages = StrictBoolean()
     ask_password = StrictBoolean()
     enabled = StrictBoolean()
-    options = fields.List(fields.List(fields.String(), validate=Length(equal=2)))
+    options = fields.List(
+        fields.List(fields.String(validate=AsteriskLine()), validate=Length(equal=2))
+    )
     links = ListLink(Link('voicemails'))
     accesstype = fields.String(
         validate=OneOf(['personal', 'global']),
