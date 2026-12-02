@@ -50,6 +50,7 @@ def test_put_errors(line):
 
 
 def error_checks(url):
+    s.check_control_characters_refused(url, 'caller_id_name')
     s.check_bogus_field_returns_error(url, 'context', 123)
     s.check_bogus_field_returns_error(url, 'context', 'undefined')
     s.check_bogus_field_returns_error(url, 'context', '')
