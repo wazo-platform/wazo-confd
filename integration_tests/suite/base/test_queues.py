@@ -193,6 +193,7 @@ def error_checks(url, user):
     s.check_bogus_field_returns_error(url, 'wait_ratio_threshold', -1)
     s.check_bogus_field_returns_error(url, 'wait_ratio_threshold', {})
     s.check_bogus_field_returns_error(url, 'wait_ratio_threshold', [])
+    s.check_option_control_characters_refused(url, 'options')
     s.check_bogus_field_returns_error(url, 'options', 123)
     s.check_bogus_field_returns_error(url, 'options', None)
     s.check_bogus_field_returns_error(url, 'options', {})

@@ -113,7 +113,7 @@ class PJSIPSectionOption(fields.List):
     DEFAULT_OPTION_REGEX = r"^[a-zA-Z0-9-_\/\.:,\[\]%]*\Z"
 
     def __init__(self, option_regex=DEFAULT_OPTION_REGEX, **kwargs):
-        kwargs['validate'] = [validate.Length(min=1, max=4092)]
+        kwargs['validate'] = [validate.Length(min=1, max=4092), AsteriskLine()]
         if option_regex:
             kwargs['validate'].append(validate.Regexp(option_regex))
 

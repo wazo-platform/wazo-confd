@@ -18,6 +18,12 @@ NUMBER_REGEX = r"^[0-9]{1,40}$"
 PASSWORD_REGEX = r"^[0-9]{1,80}$"
 
 
+def validate_option_key(option: list[str]) -> None:
+    # wazo-confgend escapes line breaks and tabs in the value, not in the key
+    if option:
+        AsteriskLine()(option[0])
+
+
 class VoicemailSchema(BaseSchema):
     id = fields.Integer(dump_only=True)
     tenant_uuid = fields.String(dump_only=True)
@@ -34,7 +40,9 @@ class VoicemailSchema(BaseSchema):
     delete_messages = StrictBoolean()
     ask_password = StrictBoolean()
     enabled = StrictBoolean()
-    options = fields.List(fields.List(fields.String(), validate=Length(equal=2)))
+    options = fields.List(
+        fields.List(fields.String(), validate=[Length(equal=2), validate_option_key])
+    )
     links = ListLink(Link('voicemails'))
     accesstype = fields.String(
         validate=OneOf(['personal', 'global']),
