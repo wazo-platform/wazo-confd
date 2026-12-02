@@ -99,7 +99,10 @@ def error_checks(url):
     s.check_bogus_field_returns_error(url, 'ask_password', None)
     s.check_bogus_field_returns_error(url, 'ask_password', {})
     s.check_bogus_field_returns_error(url, 'ask_password', [])
-    s.check_option_control_characters_refused(url, 'options')
+    # values are escaped by wazo-confgend, keys are not
+    s.check_control_characters_refused(
+        url, 'options', wrap=lambda value: [[value, 'x']], name='0'
+    )
     s.check_bogus_field_returns_error(
         url,
         'number',

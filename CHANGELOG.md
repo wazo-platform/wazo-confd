@@ -38,8 +38,9 @@
   * `queue_music_on_hold` and `waiting_room_music_on_hold` of `POST /1.1/switchboards` and
     `PUT /1.1/switchboards/{switchboard_uuid}`
   * `music_on_hold` of `POST /1.1/applications` and `PUT /1.1/applications/{application_uuid}`
-  * the keys and values of `options` of `POST /1.1/voicemails`, `POST /1.1/queues`,
-    `POST /1.1/endpoints/sccp`, `POST /1.1/endpoints/iax` and their `PUT` equivalents
+  * the keys of `options` of `POST /1.1/voicemails` and `PUT /1.1/voicemails/{voicemail_id}`
+  * the keys and values of `options` of `POST /1.1/queues`, `POST /1.1/endpoints/sccp`,
+    `POST /1.1/endpoints/iax` and their `PUT` equivalents
   * the keys and values of every `*_section_options` of `POST /1.1/endpoints/sip`,
     `PUT /1.1/endpoints/sip/{sip_uuid}` and their `/1.1/endpoints/sip/templates` equivalents
 * Fields checked against a pattern, such as `number` of `POST /1.1/voicemails` or `name` of
