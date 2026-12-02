@@ -4,7 +4,13 @@
 
 * These fields now return 400 when they contain a control character, a line break or a tab
   included:
-  * `label` of `POST /1.1/queues` and `PUT /1.1/queues/{queue_id}`
+  * `label`, `music_on_hold`, `preprocess_subroutine` and `caller_id_name` of
+    `POST /1.1/queues` and `PUT /1.1/queues/{queue_id}`
+  * `music_on_hold`, `preprocess_subroutine` and `caller_id_name` of `POST /1.1/groups` and
+    `PUT /1.1/groups/{group_uuid}`
+  * `music_on_hold` of `POST /1.1/parkinglots` and `PUT /1.1/parkinglots/{parking_lot_id}`
+  * `firstname`, `lastname`, `music_on_hold` and `preprocess_subroutine` of `POST /1.1/users`,
+    `PUT /1.1/users/{user_id}` and `POST /1.1/users/import`
   * `recording_start` and `recording_stop` of `PUT /1.1/recordings/announcements`
   * `greeting_sound`, `menu_sound`, `invalid_sound` and `abort_sound` of `POST /1.1/ivr` and
     `PUT /1.1/ivr/{ivr_id}`

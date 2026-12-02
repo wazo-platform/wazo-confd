@@ -13,7 +13,14 @@ from marshmallow.exceptions import ValidationError
 from marshmallow.validate import Length, OneOf, Range, Regexp
 from xivo.caller_id import is_valid_caller_id
 
-from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink, Nested, StrictBoolean
+from wazo_confd.helpers.mallow import (
+    AsteriskLine,
+    BaseSchema,
+    Link,
+    ListLink,
+    Nested,
+    StrictBoolean,
+)
 from wazo_confd.helpers.validator import LANGUAGE_REGEX
 from wazo_confd.plugins.agent.schema import NUMBER_REGEX, AgentSchema
 from wazo_confd.plugins.endpoint_sip.schema import EndpointSIPSchema
@@ -53,8 +60,10 @@ class WazoAuthUserSchema(BaseSchema):
 class UserSchema(BaseSchema):
     id = fields.Integer(dump_only=True)
     uuid = fields.String(dump_only=True)
-    firstname = fields.String(validate=Length(max=128), required=True)
-    lastname = fields.String(validate=Length(max=128), allow_none=True)
+    firstname = fields.String(validate=[Length(max=128), AsteriskLine()], required=True)
+    lastname = fields.String(
+        validate=[Length(max=128), AsteriskLine()], allow_none=True
+    )
     email = fields.Email(validate=Length(max=254), allow_none=True)
     timezone = fields.String(validate=Length(max=128), allow_none=True)
     country = fields.String(dump_only=True)
@@ -70,8 +79,12 @@ class UserSchema(BaseSchema):
     mobile_fallback_enabled = StrictBoolean()
     username = fields.String(validate=Regexp(USERNAME_REGEX), allow_none=True)
     password = fields.String(validate=Regexp(PASSWORD_REGEX), allow_none=True)
-    music_on_hold = fields.String(validate=Length(max=128), allow_none=True)
-    preprocess_subroutine = fields.String(validate=Length(max=79), allow_none=True)
+    music_on_hold = fields.String(
+        validate=[Length(max=128), AsteriskLine()], allow_none=True
+    )
+    preprocess_subroutine = fields.String(
+        validate=[Length(max=79), AsteriskLine()], allow_none=True
+    )
     userfield = fields.String(validate=Length(max=128), allow_none=True)
     call_transfer_enabled = StrictBoolean()
     dtmf_hangup_enabled = StrictBoolean()

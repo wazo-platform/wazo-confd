@@ -106,6 +106,9 @@ def test_put_errors(queue, user):
 
 def error_checks(url, user):
     s.check_control_characters_refused(url, 'label')
+    s.check_control_characters_refused(url, 'music_on_hold')
+    s.check_control_characters_refused(url, 'preprocess_subroutine')
+    s.check_control_characters_refused(url, 'caller_id_name')
     s.check_bogus_field_returns_error(url, 'label', 123)
     s.check_bogus_field_returns_error(url, 'label', True)
     s.check_bogus_field_returns_error(url, 'label', s.random_string(129))
