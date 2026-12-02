@@ -1,4 +1,4 @@
-# Copyright 2024-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2024-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import pytest
@@ -73,6 +73,7 @@ def test_post_conflict(main_number):
 
 
 def error_checks(url):
+    s.check_control_characters_refused(url, 'caller_id_name')
     s.check_bogus_field_returns_error(url, 'number', 123)
     s.check_bogus_field_returns_error(url, 'number', [])
     s.check_bogus_field_returns_error(url, 'number', None)

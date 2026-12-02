@@ -1,11 +1,18 @@
-# Copyright 2018-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2018-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from marshmallow import fields, post_dump
 from marshmallow.validate import Length, OneOf, Range
 from xivo.xivo_helpers import clean_extension
 
-from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink, Nested, StrictBoolean
+from wazo_confd.helpers.mallow import (
+    AsteriskLine,
+    BaseSchema,
+    Link,
+    ListLink,
+    Nested,
+    StrictBoolean,
+)
 
 
 class CallFilterRecipientsSchema(BaseSchema):
@@ -67,7 +74,9 @@ class CallFilterSchema(BaseSchema):
     caller_id_mode = fields.String(
         validate=OneOf(['prepend', 'overwrite', 'append']), allow_none=True
     )
-    caller_id_name = fields.String(validate=Length(max=80), allow_none=True)
+    caller_id_name = fields.String(
+        validate=[Length(max=80), AsteriskLine()], allow_none=True
+    )
     surrogates_timeout = fields.Integer(validate=Range(min=0), allow_none=True)
     description = fields.String(allow_none=True)
     enabled = StrictBoolean()

@@ -4,7 +4,7 @@
 from marshmallow import fields, post_dump
 from marshmallow.validate import Length, Regexp
 
-from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink, Nested
+from wazo_confd.helpers.mallow import AsteriskLine, BaseSchema, Link, ListLink, Nested
 
 NUMBER_REGEX = r"^[0-9\*#]{1,40}\Z"
 
@@ -19,7 +19,9 @@ class AgentSchema(BaseSchema):
         validate=Length(max=128), allow_none=True, attribute='passwd'
     )
     language = fields.String(validate=Length(max=20), allow_none=True)
-    preprocess_subroutine = fields.String(validate=Length(max=79), allow_none=True)
+    preprocess_subroutine = fields.String(
+        validate=[Length(max=79), AsteriskLine()], allow_none=True
+    )
     description = fields.String(allow_none=True)
     links = ListLink(Link('agents'))
 

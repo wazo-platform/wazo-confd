@@ -26,7 +26,18 @@
     `/1.1/endpoints/sip/templates` equivalents
   * `rules[].definition` of `POST /1.1/queues/skillrules` and
     `PUT /1.1/queues/skillrules/{skillrule_id}`
-  * `music_on_hold` of `POST /1.1/conferences` and `PUT /1.1/conferences/{conference_id}`
+  * `music_on_hold` and `preprocess_subroutine` of `POST /1.1/conferences` and
+    `PUT /1.1/conferences/{conference_id}`
+  * `preprocess_subroutine` of `POST /1.1/agents`, `POST /1.1/outcalls` and their `PUT`
+    equivalents
+  * `preprocess_subroutine`, `greeting_sound` and `caller_id_name` of `POST /1.1/incalls`,
+    `PUT /1.1/incalls/{incall_id}` and of the nested `incalls` of `POST /1.1/users` and
+    `PUT /1.1/users/{user_id}`
+  * `caller_id_name` of `POST /1.1/lines`, `POST /1.1/callfilters`, `POST /1.1/phone-numbers`
+    and their `PUT` equivalents
+  * `queue_music_on_hold` and `waiting_room_music_on_hold` of `POST /1.1/switchboards` and
+    `PUT /1.1/switchboards/{switchboard_uuid}`
+  * `music_on_hold` of `POST /1.1/applications` and `PUT /1.1/applications/{application_uuid}`
   * the keys and values of `options` of `POST /1.1/voicemails`, `POST /1.1/queues`,
     `POST /1.1/endpoints/sccp`, `POST /1.1/endpoints/iax` and their `PUT` equivalents
   * the keys and values of every `*_section_options` of `POST /1.1/endpoints/sip`,
