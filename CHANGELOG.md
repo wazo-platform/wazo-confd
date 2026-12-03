@@ -17,6 +17,9 @@
   the new list must not contain one, even if the context already includes it.
 * `PUT /1.1/groups/{group_uuid}/members/extensions` now rejects an extension whose context is
   unknown, outside those tenants, or of another tenant than the group.
+* New endpoint `GET /1.1/metrics`: Prometheus metrics, without authentication.
+  It is served by the `metrics` plugin, disabled by default; enable it with
+  `enabled_plugins: {metrics: true}`.
 
 ## 26.11
 
