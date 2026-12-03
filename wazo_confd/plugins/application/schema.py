@@ -5,13 +5,13 @@ from marshmallow import fields, post_load, pre_dump
 from marshmallow.validate import Length, OneOf
 from xivo_dao.alchemy.application_dest_node import ApplicationDestNode
 
-from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink, Nested
+from wazo_confd.helpers.mallow import AsteriskLine, BaseSchema, Link, ListLink, Nested
 
 
 class NodeApplicationDestinationOptionsSchema(BaseSchema):
     type = fields.String(attribute='type_', validate=OneOf(['holding']), required=True)
     music_on_hold = fields.String(
-        validate=Length(max=128), allow_none=True, load_default=None
+        validate=[Length(max=128), AsteriskLine()], allow_none=True, load_default=None
     )
     answer = fields.Boolean(load_default=False)
 

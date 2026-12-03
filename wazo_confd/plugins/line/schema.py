@@ -5,7 +5,7 @@ from marshmallow import fields, pre_load, validates_schema
 from marshmallow.exceptions import ValidationError
 from marshmallow.validate import Length, Predicate, Range
 
-from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink, Nested
+from wazo_confd.helpers.mallow import AsteriskLine, BaseSchema, Link, ListLink, Nested
 from wazo_confd.plugins.endpoint_custom.schema import CustomSchema
 from wazo_confd.plugins.endpoint_sccp.schema import SccpSchema
 from wazo_confd.plugins.endpoint_sip.schema import EndpointSIPSchema
@@ -25,7 +25,7 @@ class LineSchema(BaseSchema):
     provisioning_code = fields.String(validate=(Predicate('isdigit'), Length(equal=6)))
     position = fields.Integer(validate=Range(min=1))
     caller_id_name = fields.String(
-        allow_none=True
+        validate=AsteriskLine(), allow_none=True
     )  # Validate length callerid_name + num = max(160)
     caller_id_num = fields.String(validate=Predicate('isdigit'), allow_none=True)
     registrar = fields.String(validate=Length(max=128))

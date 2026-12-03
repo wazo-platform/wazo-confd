@@ -1,4 +1,4 @@
-# Copyright 2015-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2015-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import uuid
@@ -23,6 +23,7 @@ from hamcrest import (
 from ..helpers import associations as a
 from ..helpers import config, fixtures
 from ..helpers import helpers as h
+from ..helpers import scenarios as s
 from ..helpers.config import MAIN_TENANT
 from . import auth, confd
 
@@ -288,6 +289,55 @@ def test_given_voicemail_contains_error_then_error_returned():
 
     response = client.post("/users/import", csv)
     assert_error(response, has_error_field('number'))
+
+
+def test_given_voicemail_name_has_control_character_then_error_returned():
+    # the import's own parser already joins the CSV lines around a \n
+    for value in ("Jôey\rextra = line", "Jôey\tVM"):
+        csv = [
+            {
+                "firstname": "Jôey",
+                "voicemail_name": value,
+                "voicemail_number": s.random_digits(9),
+                "voicemail_context": config.CONTEXT,
+            }
+        ]
+
+        response = client.post("/users/import", csv)
+        assert_error(
+            response, has_error_field("'name': ['Must not contain control characters']")
+        )
+
+
+def test_given_user_name_has_control_character_then_error_returned():
+    for column in ("firstname", "lastname"):
+        for value in ("Jôey\rextra = line", "Jôey\tPaul"):
+            csv = [{"firstname": "Jôey", column: value}]
+
+            response = client.post("/users/import", csv)
+            assert_error(
+                response,
+                has_error_field(f"'{column}': ['Must not contain control characters']"),
+            )
+
+
+def test_given_sip_secret_has_control_character_then_error_returned():
+    for value in ("secret\rtype = x", "secret\tx"):
+        csv = [
+            {
+                "firstname": "Jôey",
+                "line_protocol": "sip",
+                "context": config.CONTEXT,
+                "sip_username": s.random_string(10),
+                "sip_secret": value,
+            }
+        ]
+
+        response = client.post("/users/import", csv)
+        assert_error(
+            response,
+            has_error_field("{1: ['Must not contain control characters']}"),
+        )
 
 
 @pytest.mark.skip(reason='PUT has been disabled')

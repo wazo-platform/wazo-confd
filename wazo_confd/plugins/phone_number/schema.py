@@ -1,10 +1,11 @@
-# Copyright 2024-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2024-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from marshmallow import ValidationError, fields, validates_schema
 from marshmallow.validate import Length
 
 from wazo_confd.helpers.mallow import (
+    AsteriskLine,
     BaseSchema,
     Link,
     ListLink,
@@ -21,7 +22,9 @@ class PhoneNumberSchema(BaseSchema):
     uuid = fields.UUID(dump_only=True)
     tenant_uuid = fields.String(dump_only=True)
     number = PhoneNumber(required=True)
-    caller_id_name = fields.String(validate=Length(min=1, max=256), allow_none=True)
+    caller_id_name = fields.String(
+        validate=[Length(min=1, max=256), AsteriskLine()], allow_none=True
+    )
     main = StrictBoolean(dump_only=True)
     shared = StrictBoolean(dump_default=False)
     links = ListLink(Link('phone_numbers', field='uuid'))

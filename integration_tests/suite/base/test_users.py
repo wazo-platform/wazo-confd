@@ -133,7 +133,31 @@ def test_post_errors():
     s.check_missing_body_returns_error(confd.users, 'POST')
 
 
+@fixtures.user()
+def test_nested_voicemail_name_control_character_errors(user):
+    def voicemail(name):
+        return {'name': name, 'number': s.random_digits(9), 'context': CONTEXT}
+
+    def put(body):
+        return confd.users(user['uuid']).put(body, query_string='recursive=True')
+
+    for request in (confd.users.post, put):
+        s.check_control_characters_refused(
+            request, 'voicemail', {'firstname': 'Jôhn'}, wrap=voicemail, name='name'
+        )
+
+
 def error_checks(url):
+    s.check_control_characters_refused(url, 'firstname')
+    s.check_control_characters_refused(url, 'lastname')
+    s.check_control_characters_refused(url, 'music_on_hold')
+    s.check_control_characters_refused(url, 'preprocess_subroutine')
+    s.check_bogus_field_returns_error(
+        url,
+        'caller_id',
+        '"John"\n',
+        message="caller_id: ['String does not match expected pattern.']",
+    )
     s.check_bogus_field_returns_error(url, 'firstname', 123)
     s.check_bogus_field_returns_error(url, 'firstname', None)
     s.check_bogus_field_returns_error(url, 'firstname', s.random_string(129))

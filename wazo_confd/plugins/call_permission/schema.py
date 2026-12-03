@@ -1,4 +1,4 @@
-# Copyright 2018-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2018-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from marshmallow import fields
@@ -6,8 +6,8 @@ from marshmallow.validate import Length, OneOf, Regexp
 
 from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink, Nested, StrictBoolean
 
-PASSWORD_REGEX = r'^[0-9#\*]{1,40}$'
-EXTENSION_REGEX = r'^(?:_?\+?[0-9NXZ\*#\-\[\]]+[\.\!]?){1,40}$'
+PASSWORD_REGEX = r'^[0-9#\*]{1,40}\Z'
+EXTENSION_REGEX = r'^(?:_?\+?[0-9NXZ\*#\-\[\]]+[\.\!]?){1,40}\Z'
 
 
 class CallPermissionSchema(BaseSchema):

@@ -1,4 +1,4 @@
-# Copyright 2021-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2021-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import logging
@@ -8,7 +8,7 @@ from marshmallow import fields
 from marshmallow.validate import Length
 from xivo.rest_api_helpers import APIException
 
-from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink
+from wazo_confd.helpers.mallow import AsteriskLine, BaseSchema, Link, ListLink
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +25,7 @@ class NoIngressHTTPException(APIException):
 class MeetingSchema(BaseSchema):
     uuid = fields.UUID(dump_only=True)
     owner_uuids = fields.List(fields.UUID())
-    name = fields.String(validate=Length(max=512), required=True)
+    name = fields.String(validate=[Length(max=512), AsteriskLine()], required=True)
     ingress_http_uri = fields.Method('_uri', dump_only=True)
     guest_sip_authorization = fields.Method('_guest_sip_authorization', dump_only=True)
     persistent = fields.Boolean(load_default=False)

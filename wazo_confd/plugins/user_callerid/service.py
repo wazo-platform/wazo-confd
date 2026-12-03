@@ -26,7 +26,7 @@ OUTGOING_CALLER_ID_MAX_LENGTH = UserFeatures.outcallerid.type.length
 
 # an incall extension may be an Asterisk pattern, which starts with `_`
 EXTEN_PATTERN_PREFIX = '_'
-CALLER_ID_NUMBER_REGEX = re.compile(r'^\+?[0-9*#]+$')
+CALLER_ID_NUMBER_REGEX = re.compile(r'^\+?[0-9*#]+\Z')
 
 
 @dataclass(frozen=True)

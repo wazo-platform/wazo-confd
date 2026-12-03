@@ -2,6 +2,49 @@
 
 ## 26.12
 
+* These fields now return 400 when they contain a control character, line breaks and tabs
+  included:
+  * `label`, `music_on_hold`, `preprocess_subroutine` and `caller_id_name` of
+    `POST /1.1/queues` and `PUT /1.1/queues/{queue_id}`
+  * `music_on_hold`, `preprocess_subroutine` and `caller_id_name` of `POST /1.1/groups` and
+    `PUT /1.1/groups/{group_uuid}`
+  * `music_on_hold` of `POST /1.1/parkinglots` and `PUT /1.1/parkinglots/{parking_lot_id}`
+  * `firstname`, `lastname`, `music_on_hold` and `preprocess_subroutine` of `POST /1.1/users`
+    and `PUT /1.1/users/{user_id}`
+  * `recording_start` and `recording_stop` of `PUT /1.1/recordings/announcements`
+  * `greeting_sound`, `menu_sound`, `invalid_sound` and `abort_sound` of `POST /1.1/ivr` and
+    `PUT /1.1/ivr/{ivr_id}`
+  * `name`, `email` and `pager` of `POST /1.1/voicemails`, `PUT /1.1/voicemails/{voicemail_id}`,
+    `POST /1.1/users/{user_id}/voicemails`, and of the nested `voicemail` of `POST /1.1/users`
+    and `PUT /1.1/users/{user_id}`
+  * the `firstname`, `lastname`, `voicemail_name`, `voicemail_email`, `sip_username` and
+    `sip_secret` columns of `POST /1.1/users/import`
+  * `application` of `POST /1.1/moh` and `PUT /1.1/moh/{moh_uuid}`
+  * `name` of `POST /1.1/meetings`, `PUT /1.1/meetings/{meeting_uuid}` and their
+    `/1.1/users/me/meetings` equivalents
+  * `label` of `POST /1.1/endpoints/sip`, `PUT /1.1/endpoints/sip/{sip_uuid}` and their
+    `/1.1/endpoints/sip/templates` equivalents
+  * `rules[].definition` of `POST /1.1/queues/skillrules` and
+    `PUT /1.1/queues/skillrules/{skillrule_id}`
+  * `music_on_hold` and `preprocess_subroutine` of `POST /1.1/conferences` and
+    `PUT /1.1/conferences/{conference_id}`
+  * `preprocess_subroutine` of `POST /1.1/agents`, `POST /1.1/outcalls` and their `PUT`
+    equivalents
+  * `preprocess_subroutine`, `greeting_sound` and `caller_id_name` of `POST /1.1/incalls`,
+    `PUT /1.1/incalls/{incall_id}` and of the nested `incalls` of `POST /1.1/users` and
+    `PUT /1.1/users/{user_id}`
+  * `caller_id_name` of `POST /1.1/lines`, `POST /1.1/callfilters`, `POST /1.1/phone-numbers`
+    and their `PUT` equivalents
+  * `queue_music_on_hold` and `waiting_room_music_on_hold` of `POST /1.1/switchboards` and
+    `PUT /1.1/switchboards/{switchboard_uuid}`
+  * `music_on_hold` of `POST /1.1/applications` and `PUT /1.1/applications/{application_uuid}`
+  * the keys of `options` of `POST /1.1/voicemails` and `PUT /1.1/voicemails/{voicemail_id}`
+  * the keys and values of `options` of `POST /1.1/queues`, `POST /1.1/endpoints/sccp`,
+    `POST /1.1/endpoints/iax` and their `PUT` equivalents
+  * the keys and values of every `*_section_options` of `POST /1.1/endpoints/sip`,
+    `PUT /1.1/endpoints/sip/{sip_uuid}` and their `/1.1/endpoints/sip/templates` equivalents
+* Fields checked against a pattern, such as `number` of `POST /1.1/voicemails` or `name` of
+  `POST /1.1/endpoints/sip`, now return 400 when the value ends with a line break.
 * These endpoints return 404 when the resource in the URL is outside the `Wazo-Tenant` tenant
   and its sub-tenants: `GET /1.1/users/{user_uuid}/lines/{line_id}/associated/endpoints/sip`,
   `PUT /1.1/users/{user_id}/lines`, `GET` and `PUT /1.1/users/{user_id}/fallbacks`,

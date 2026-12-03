@@ -32,10 +32,10 @@ from xivo_dao.resources.voicemail import dao as voicemail_dao
 from wazo_confd.helpers.mallow import Nested, StrictBoolean
 from wazo_confd.helpers.validator import GetResource, Validator
 
-COMMAND_REGEX = r'^(?!(try)?system\()[a-zA-Z]{3,}\((.*)\)$'
-CONTEXT_REGEX = r'^[a-zA-Z0-9_-]{1,79}$'
-EXTEN_REGEX = r'^[0-9*#]{1,255}$'
-SKILL_RULE_VARIABLE_REGEX = r'^[^[;\|]+$'
+COMMAND_REGEX = r'^(?!(try)?system\()[a-zA-Z]{3,}\((.*)\)\Z'
+CONTEXT_REGEX = r'^[a-zA-Z0-9_-]{1,79}\Z'
+EXTEN_REGEX = r'^[0-9*#]{1,255}\Z'
+SKILL_RULE_VARIABLE_REGEX = r'^[^[;\|]+\Z'
 
 
 class BaseDestinationSchema(Schema):

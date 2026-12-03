@@ -1,33 +1,48 @@
-# Copyright 2016-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from marshmallow import ValidationError, fields, validates_schema
 from marshmallow.validate import Length, OneOf, Range, Regexp
 
-from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink, Nested, StrictBoolean
+from wazo_confd.helpers.mallow import (
+    AsteriskLine,
+    BaseSchema,
+    Link,
+    ListLink,
+    Nested,
+    StrictBoolean,
+)
 from wazo_confd.helpers.validator import LANGUAGE_REGEX
 
-NUMBER_REGEX = r"^[0-9]{1,40}$"
-PASSWORD_REGEX = r"^[0-9]{1,80}$"
+NUMBER_REGEX = r"^[0-9]{1,40}\Z"
+PASSWORD_REGEX = r"^[0-9]{1,80}\Z"
+
+
+def validate_option_key(option: list[str]) -> None:
+    # wazo-confgend escapes line breaks and tabs in the value, not in the key
+    if option:
+        AsteriskLine()(option[0])
 
 
 class VoicemailSchema(BaseSchema):
     id = fields.Integer(dump_only=True)
     tenant_uuid = fields.String(dump_only=True)
-    name = fields.String(validate=Length(max=80), required=True)
+    name = fields.String(validate=[Length(max=80), AsteriskLine()], required=True)
     number = fields.String(validate=Regexp(NUMBER_REGEX), required=True)
     context = fields.String(required=True)
     password = fields.String(validate=Regexp(PASSWORD_REGEX), allow_none=True)
-    email = fields.String(validate=Length(max=80), allow_none=True)
+    email = fields.String(validate=[Length(max=80), AsteriskLine()], allow_none=True)
     language = fields.String(validate=Regexp(LANGUAGE_REGEX), allow_none=True)
     timezone = fields.String(allow_none=True)
-    pager = fields.String(validate=Length(max=80), allow_none=True)
+    pager = fields.String(validate=[Length(max=80), AsteriskLine()], allow_none=True)
     max_messages = fields.Integer(validate=Range(min=0), allow_none=True)
     attach_audio = StrictBoolean(allow_none=True)
     delete_messages = StrictBoolean()
     ask_password = StrictBoolean()
     enabled = StrictBoolean()
-    options = fields.List(fields.List(fields.String(), validate=Length(equal=2)))
+    options = fields.List(
+        fields.List(fields.String(), validate=[Length(equal=2), validate_option_key])
+    )
     links = ListLink(Link('voicemails'))
     accesstype = fields.String(
         validate=OneOf(['personal', 'global']),
@@ -52,7 +67,7 @@ class VoicemailSchema(BaseSchema):
 
 class UserVoicemailSchema(VoicemailSchema):
     id = fields.Integer()
-    name = fields.String(validate=Length(max=80))
+    name = fields.String(validate=[Length(max=80), AsteriskLine()])
     number = fields.String(validate=Regexp(NUMBER_REGEX))
     context = fields.String()
 

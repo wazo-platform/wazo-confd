@@ -113,7 +113,7 @@ class PJSIPSectionOption(fields.List):
     DEFAULT_OPTION_REGEX = r"^[a-zA-Z0-9-_\/\.:,\[\]%]*\Z"
 
     def __init__(self, option_regex=DEFAULT_OPTION_REGEX, **kwargs):
-        kwargs['validate'] = [validate.Length(min=1, max=4092)]
+        kwargs['validate'] = [validate.Length(min=1, max=4092), AsteriskLine()]
         if option_regex:
             kwargs['validate'].append(validate.Regexp(option_regex))
 
@@ -124,7 +124,7 @@ class PJSIPSectionOption(fields.List):
 
 
 class AsteriskSection:
-    DEFAULT_REGEX = re.compile(r'^[-_.a-zA-Z0-9]+$')
+    DEFAULT_REGEX = re.compile(r'^[-_.a-zA-Z0-9]+\Z')
     DEFAULT_RESERVED_NAMES = ['general']
 
     def __init__(self, max_length=79, regex=None, reserved_names=None):
@@ -155,6 +155,13 @@ class PJSIPSection(AsteriskSection):
     DEFAULT_RESERVED_NAMES = ['global', 'system']
 
 
+def AsteriskLine() -> validate.Regexp:
+    # \Z, not $: $ also matches before a final newline
+    return validate.Regexp(
+        r'^[^\x00-\x1f\x7f-\x9f]*\Z', error='Must not contain control characters'
+    )
+
+
 def PhoneNumber(**kwargs) -> fields.String:
     """
     marshmallow field constructor for phone numbers
@@ -164,7 +171,7 @@ def PhoneNumber(**kwargs) -> fields.String:
         validate=[
             validate.Length(min=1, max=128),
             validate.Regexp(
-                r'^\+?[0-9]+$', error='not a valid digit-only phone number'
+                r'^\+?[0-9]+\Z', error='not a valid digit-only phone number'
             ),
         ],
         **kwargs,

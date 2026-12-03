@@ -1,11 +1,11 @@
-# Copyright 2016-2022 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from marshmallow import fields, validates_schema
 from marshmallow.exceptions import ValidationError
 from marshmallow.validate import Length, Predicate, Range
 
-from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink, Nested
+from wazo_confd.helpers.mallow import AsteriskLine, BaseSchema, Link, ListLink, Nested
 
 
 class ParkingLotSchema(BaseSchema):
@@ -20,7 +20,9 @@ class ParkingLotSchema(BaseSchema):
     )
     timeout = fields.Integer(validate=Range(min=0), allow_none=True, load_default=45)
     music_on_hold = fields.String(
-        validate=Length(max=128), allow_none=True, load_default='default'
+        validate=[Length(max=128), AsteriskLine()],
+        allow_none=True,
+        load_default='default',
     )
     links = ListLink(Link('parkinglots'))
 

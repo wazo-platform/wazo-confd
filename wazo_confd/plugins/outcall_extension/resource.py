@@ -1,4 +1,4 @@
-# Copyright 2016-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from flask import request
@@ -9,8 +9,8 @@ from wazo_confd.auth import required_acl
 from wazo_confd.helpers.mallow import BaseSchema
 from wazo_confd.helpers.restful import ConfdResource
 
-EXTERNAL_PREFIX_REGEX = r'^\+|\+?[0-9#*]+$'
-PREFIX_REGEX = r'^\+|\+?[0-9#*]+$'
+EXTERNAL_PREFIX_REGEX = r'^\+|\+?[0-9#*]+\Z'
+PREFIX_REGEX = r'^\+|\+?[0-9#*]+\Z'
 
 
 class OutcallExtensionSchema(BaseSchema):
