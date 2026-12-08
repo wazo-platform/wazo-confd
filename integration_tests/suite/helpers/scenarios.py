@@ -73,10 +73,11 @@ CONTROL_CHARACTER_VALUES = ('Sales\nextra = line', 'Sales\tdesk')
 def check_control_characters_refused(
     request, field, required_field=None, wrap=None, name=None
 ):
-    # the message must be the one attached to that field, not any later one
+    # the message must be in that field's own list, which may also hold a
+    # pattern error
     regex = re.compile(
         rf"(?<![\w'])'?{re.escape(name or field)}'?: "
-        r"\['Must not contain control characters'\]"
+        r"\[[^\]]*'Must not contain control characters'[^\]]*\]"
     )
     for value in CONTROL_CHARACTER_VALUES:
         body = dict(required_field or {})

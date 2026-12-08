@@ -14,7 +14,7 @@ class IAXSchema(BaseSchema):
     tenant_uuid = fields.String(dump_only=True)
     name = fields.String(validate=Regexp(NAME_REGEX))
     type = fields.String(validate=OneOf(['friend', 'peer', 'user']))
-    host = fields.String(validate=Length(max=255))
+    host = fields.String(validate=(Length(max=255), AsteriskLine()))
     options = fields.List(
         fields.List(fields.String(validate=AsteriskLine()), validate=Length(equal=2))
     )

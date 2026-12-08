@@ -118,6 +118,7 @@ def error_checks(url):
     s.check_bogus_field_returns_error(url, 'type', None)
     s.check_bogus_field_returns_error(url, 'type', [])
     s.check_bogus_field_returns_error(url, 'type', {})
+    s.check_control_characters_refused(url, 'host')
     s.check_bogus_field_returns_error(url, 'host', 123)
     s.check_bogus_field_returns_error(url, 'host', True)
     s.check_bogus_field_returns_error(url, 'host', None)
