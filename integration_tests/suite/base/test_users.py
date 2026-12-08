@@ -152,6 +152,9 @@ def error_checks(url):
     s.check_control_characters_refused(url, 'lastname')
     s.check_control_characters_refused(url, 'music_on_hold')
     s.check_control_characters_refused(url, 'preprocess_subroutine')
+    s.check_control_characters_refused(
+        url, 'caller_id', wrap=lambda value: f'"{value}"'
+    )
     s.check_bogus_field_returns_error(
         url,
         'caller_id',

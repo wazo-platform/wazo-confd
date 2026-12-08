@@ -69,7 +69,9 @@ class UserSchema(BaseSchema):
     country = fields.String(dump_only=True)
     language = fields.String(validate=Regexp(LANGUAGE_REGEX), allow_none=True)
     description = fields.String(allow_none=True)
-    caller_id = fields.String(validate=(Regexp(CALLER_ID_REGEX), Length(max=160)))
+    caller_id = fields.String(
+        validate=(Regexp(CALLER_ID_REGEX), Length(max=160), AsteriskLine())
+    )
     outgoing_caller_id = fields.String(
         validate=(validate_outgoing_caller_id, Length(max=80)), allow_none=True
     )

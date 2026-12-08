@@ -29,7 +29,7 @@ from xivo_dao.resources.switchboard import dao as switchboard_dao
 from xivo_dao.resources.user import dao as user_dao
 from xivo_dao.resources.voicemail import dao as voicemail_dao
 
-from wazo_confd.helpers.mallow import Nested, StrictBoolean
+from wazo_confd.helpers.mallow import AsteriskLine, Nested, StrictBoolean
 from wazo_confd.helpers.validator import GetResource, Validator
 
 COMMAND_REGEX = r'^(?!(try)?system\()[a-zA-Z]{3,}\((.*)\)\Z'
@@ -361,7 +361,9 @@ class QueueDestinationSchema(BaseDestinationSchema):
 
 class SoundDestinationSchema(BaseDestinationSchema):
     filename = fields.String(
-        validate=Length(max=255), attribute='actionarg1', required=True
+        validate=(Length(max=255), AsteriskLine()),
+        attribute='actionarg1',
+        required=True,
     )
     skip = StrictBoolean()
     no_answer = StrictBoolean()
