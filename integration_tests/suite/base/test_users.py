@@ -159,7 +159,10 @@ def error_checks(url):
         url,
         'caller_id',
         '"John"\n',
-        message="caller_id: ['String does not match expected pattern.']",
+        message=(
+            "caller_id: ['String does not match expected pattern.', "
+            "'Must not contain control characters']"
+        ),
     )
     s.check_bogus_field_returns_error(url, 'firstname', 123)
     s.check_bogus_field_returns_error(url, 'firstname', None)
