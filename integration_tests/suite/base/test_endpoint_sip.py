@@ -59,10 +59,24 @@ def test_put_errors(sip):
 
 
 def error_checks(url):
+    s.check_control_characters_refused(url, 'label')
+    for section in (
+        'aor_section_options',
+        'auth_section_options',
+        'endpoint_section_options',
+        'identify_section_options',
+        'registration_section_options',
+        'registration_outbound_auth_section_options',
+        'outbound_auth_section_options',
+    ):
+        s.check_option_control_characters_refused(url, section)
     s.check_bogus_field_returns_error(url, 'name', 42)
     s.check_bogus_field_returns_error(url, 'name', 'a' * 80)
     s.check_bogus_field_returns_error(url, 'name', 'global')
     s.check_bogus_field_returns_error(url, 'name', 'system')
+    s.check_bogus_field_returns_error(
+        url, 'name', 'name\n', message="name: ['Not a valid Asterisk section name']"
+    )
     s.check_bogus_field_returns_error(url, 'transport', {'uuid': FAKE_UUID})
     s.check_bogus_field_returns_error(
         url, 'aor_section_options', [['one', 'two', 'three']]

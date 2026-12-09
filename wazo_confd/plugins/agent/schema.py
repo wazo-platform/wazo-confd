@@ -1,12 +1,12 @@
-# Copyright 2018-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2018-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from marshmallow import fields, post_dump
 from marshmallow.validate import Length, Regexp
 
-from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink, Nested
+from wazo_confd.helpers.mallow import AsteriskLine, BaseSchema, Link, ListLink, Nested
 
-NUMBER_REGEX = r"^[0-9\*#]{1,40}$"
+NUMBER_REGEX = r"^[0-9\*#]{1,40}\Z"
 
 
 class AgentSchema(BaseSchema):
@@ -19,7 +19,9 @@ class AgentSchema(BaseSchema):
         validate=Length(max=128), allow_none=True, attribute='passwd'
     )
     language = fields.String(validate=Length(max=20), allow_none=True)
-    preprocess_subroutine = fields.String(validate=Length(max=79), allow_none=True)
+    preprocess_subroutine = fields.String(
+        validate=[Length(max=79), AsteriskLine()], allow_none=True
+    )
     description = fields.String(allow_none=True)
     links = ListLink(Link('agents'))
 

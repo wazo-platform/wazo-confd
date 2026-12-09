@@ -6,11 +6,18 @@ import logging
 from marshmallow import fields, post_dump, post_load, pre_load
 from marshmallow.validate import Length, OneOf, Range, Regexp
 
-from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink, Nested, StrictBoolean
+from wazo_confd.helpers.mallow import (
+    AsteriskLine,
+    BaseSchema,
+    Link,
+    ListLink,
+    Nested,
+    StrictBoolean,
+)
 
 # The label is going to end in queues.conf and used in agi.verbose calls.
 # Try not to be too permissive with it
-LABEL_REGEX = r'^[-_.a-zA-Z0-9 ]+$'
+LABEL_REGEX = r'^[-_.a-zA-Z0-9 ]+\Z'
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +30,9 @@ class GroupSchema(BaseSchema):
     label = fields.String(
         validate=[Length(max=128), Regexp(LABEL_REGEX)], required=True
     )
-    preprocess_subroutine = fields.String(validate=Length(max=79), allow_none=True)
+    preprocess_subroutine = fields.String(
+        validate=[Length(max=79), AsteriskLine()], allow_none=True
+    )
     ring_strategy = fields.String(
         validate=OneOf(
             [
@@ -39,12 +48,16 @@ class GroupSchema(BaseSchema):
     caller_id_mode = fields.String(
         validate=OneOf(['prepend', 'overwrite', 'append']), allow_none=True
     )
-    caller_id_name = fields.String(validate=Length(max=80), allow_none=True)
+    caller_id_name = fields.String(
+        validate=[Length(max=80), AsteriskLine()], allow_none=True
+    )
     dtmf_record_toggle = StrictBoolean()
     timeout = fields.Integer(validate=Range(min=0), allow_none=True)
     user_timeout = fields.Integer(validate=Range(min=0), allow_none=True)
     retry_delay = fields.Integer(validate=Range(min=0), allow_none=True)
-    music_on_hold = fields.String(validate=Length(max=128), allow_none=True)
+    music_on_hold = fields.String(
+        validate=[Length(max=128), AsteriskLine()], allow_none=True
+    )
     ring_in_use = StrictBoolean()
     mark_answered_elsewhere = StrictBoolean(attribute='mark_answered_elsewhere_bool')
     enabled = StrictBoolean()

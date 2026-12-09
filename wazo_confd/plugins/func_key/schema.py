@@ -8,7 +8,7 @@ from marshmallow.validate import Length, OneOf, Range, Regexp
 
 from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink, Nested, StrictBoolean
 
-EXTEN_REGEX = r'^[A-Z0-9+*]+$'
+EXTEN_REGEX = r'^[A-Z0-9+*]+\Z'
 
 
 class BaseDestinationSchema(Schema):

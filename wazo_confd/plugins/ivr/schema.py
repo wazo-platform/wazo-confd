@@ -1,4 +1,4 @@
-# Copyright 2016-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from marshmallow import fields, post_load
@@ -7,7 +7,7 @@ from xivo_dao.alchemy.dialaction import Dialaction
 from xivo_dao.alchemy.ivr_choice import IVRChoice
 
 from wazo_confd.helpers.destination import DestinationField
-from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink, Nested
+from wazo_confd.helpers.mallow import AsteriskLine, BaseSchema, Link, ListLink, Nested
 from wazo_confd.helpers.validator import EXTEN_REGEX
 
 
@@ -21,10 +21,18 @@ class IvrSchema(BaseSchema):
     tenant_uuid = fields.String(dump_only=True)
     name = fields.String(validate=Length(max=128), required=True)
     description = fields.String(allow_none=True)
-    greeting_sound = fields.String(validate=Length(max=255), allow_none=True)
-    menu_sound = fields.String(validate=Length(max=255), required=True)
-    invalid_sound = fields.String(validate=Length(max=255), allow_none=True)
-    abort_sound = fields.String(validate=Length(max=255), allow_none=True)
+    greeting_sound = fields.String(
+        validate=[Length(max=255), AsteriskLine()], allow_none=True
+    )
+    menu_sound = fields.String(
+        validate=[Length(max=255), AsteriskLine()], required=True
+    )
+    invalid_sound = fields.String(
+        validate=[Length(max=255), AsteriskLine()], allow_none=True
+    )
+    abort_sound = fields.String(
+        validate=[Length(max=255), AsteriskLine()], allow_none=True
+    )
     timeout = fields.Integer(validate=Range(min=0))
     max_tries = fields.Integer(validate=Range(min=1))
     invalid_destination = DestinationField(allow_none=True)

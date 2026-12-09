@@ -1,4 +1,4 @@
-# Copyright 2017-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2017-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import io
@@ -94,6 +94,7 @@ def test_put_errors(moh):
 
 
 def error_checks(url):
+    s.check_control_characters_refused(url, 'application')
     s.check_bogus_field_returns_error(url, 'label', True)
     s.check_bogus_field_returns_error(url, 'label', 1234)
     s.check_bogus_field_returns_error(url, 'label', s.random_string(129))

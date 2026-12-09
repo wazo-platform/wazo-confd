@@ -10,7 +10,14 @@ from marshmallow.validate import Range, Regexp
 from xivo_dao.alchemy.staticiax import StaticIAX
 
 from wazo_confd.auth import required_acl
-from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink, Nested, StrictBoolean
+from wazo_confd.helpers.mallow import (
+    AsteriskLine,
+    BaseSchema,
+    Link,
+    ListLink,
+    Nested,
+    StrictBoolean,
+)
 from wazo_confd.helpers.restful import ItemResource, ListResource
 
 REGISTER_REGEX = re.compile(
@@ -23,25 +30,32 @@ REGISTER_REGEX = re.compile(
     (?::(?P<remote_port>\d*))?
     (?:/(?P<callback_extension>[^?]*))?
     (?:\?(?P<callback_context>.*))?
-    $''',
+    \Z''',
     re.VERBOSE,
 )
 
-INVALID_CHAR = r'^[^:/ ]*$'
-INVALID_REMOTE_HOST = r'^[^:/? ]*$'
-INVALID_CALLBACK_EXTENSION = r'^[^? ]*$'
+INVALID_CHAR = r'^[^:/ ]*\Z'
+INVALID_REMOTE_HOST = r'^[^:/? ]*\Z'
+INVALID_CALLBACK_EXTENSION = r'^[^? ]*\Z'
 
 
 class RegisterIAXSchema(BaseSchema):
     id = fields.Integer(dump_only=True)
-    auth_username = fields.String(validate=Regexp(INVALID_CHAR), allow_none=True)
-    auth_password = fields.String(validate=Regexp(INVALID_CHAR), allow_none=True)
-    remote_host = fields.String(validate=Regexp(INVALID_REMOTE_HOST), required=True)
+    auth_username = fields.String(
+        validate=(Regexp(INVALID_CHAR), AsteriskLine()), allow_none=True
+    )
+    auth_password = fields.String(
+        validate=(Regexp(INVALID_CHAR), AsteriskLine()), allow_none=True
+    )
+    remote_host = fields.String(
+        validate=(Regexp(INVALID_REMOTE_HOST), AsteriskLine()), required=True
+    )
     remote_port = fields.Integer(validate=Range(min=0, max=65535), allow_none=True)
     callback_extension = fields.String(
-        validate=Regexp(INVALID_CALLBACK_EXTENSION), allow_none=True
+        validate=(Regexp(INVALID_CALLBACK_EXTENSION), AsteriskLine()),
+        allow_none=True,
     )
-    callback_context = fields.String(allow_none=True)
+    callback_context = fields.String(validate=AsteriskLine(), allow_none=True)
     enabled = StrictBoolean(load_default=True)
     links = ListLink(Link('register_iax'))
 

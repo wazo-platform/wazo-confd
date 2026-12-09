@@ -32,6 +32,14 @@ def test_put_errors(register_iax):
 
 
 def error_checks(url):
+    for field in (
+        'auth_username',
+        'auth_password',
+        'remote_host',
+        'callback_extension',
+        'callback_context',
+    ):
+        s.check_control_characters_refused(url, field)
     s.check_bogus_field_returns_error(url, 'auth_username', ':')
     s.check_bogus_field_returns_error(url, 'auth_username', '/')
     s.check_bogus_field_returns_error(url, 'auth_username', 'value with space')

@@ -202,6 +202,8 @@ def invalid_destinations():
         {'type': 'sound', 'filename': 1234},
         {'type': 'sound', 'filename': None},
         {'type': 'sound', 'filename': s.random_string(256)},
+        {'type': 'sound', 'filename': 'daddy\ncool'},
+        {'type': 'sound', 'filename': 'daddy\tcool'},
         {'type': 'sound', 'filename': 'daddy-cool', 'skip': None},
         {'type': 'sound', 'filename': 'daddy-cool', 'skip': 123},
         {'type': 'sound', 'filename': 'daddy-cool', 'skip': 'invalid'},

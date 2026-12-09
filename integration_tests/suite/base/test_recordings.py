@@ -1,4 +1,4 @@
-# Copyright 2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2025-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import re
@@ -107,3 +107,9 @@ def test_put_errors():
     result.assert_match(400, re.compile(re.escape('recording_start')))
     result = confd.recordings.announcements.put({'recording_stop': 123})
     result.assert_match(400, re.compile(re.escape('recording_stop')))
+    s.check_control_characters_refused(
+        confd.recordings.announcements.put, 'recording_start'
+    )
+    s.check_control_characters_refused(
+        confd.recordings.announcements.put, 'recording_stop'
+    )

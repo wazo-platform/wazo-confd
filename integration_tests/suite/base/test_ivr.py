@@ -1,4 +1,4 @@
-# Copyright 2016-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from hamcrest import (
@@ -47,6 +47,10 @@ def test_put_errors(ivr, user):
 
 
 def error_checks(url, user):
+    s.check_control_characters_refused(url, 'greeting_sound')
+    s.check_control_characters_refused(url, 'menu_sound')
+    s.check_control_characters_refused(url, 'invalid_sound')
+    s.check_control_characters_refused(url, 'abort_sound')
     s.check_bogus_field_returns_error(url, 'abort_sound', True)
     s.check_bogus_field_returns_error(url, 'abort_sound', 123)
     s.check_bogus_field_returns_error(url, 'abort_sound', s.random_string(256))

@@ -6,9 +6,9 @@ import abc
 from xivo_dao.helpers import errors
 from xivo_dao.helpers.exception import NotFoundError
 
-EXTEN_REGEX = r'^_[*#0-9_XxZzNn\[\].!-]{1,39}$|[*#0-9]{1,40}$'
-EXTEN_OUTCALL_REGEX = r'^_?\+?[*#0-9_XxZzNn\[\].!-]*$'
-LANGUAGE_REGEX = r"^[a-z]{2}_[A-Z]{2}$"
+EXTEN_REGEX = r'^_[*#0-9_XxZzNn\[\].!-]{1,39}\Z|[*#0-9]{1,40}\Z'
+EXTEN_OUTCALL_REGEX = r'^_?\+?[*#0-9_XxZzNn\[\].!-]*\Z'
+LANGUAGE_REGEX = r"^[a-z]{2}_[A-Z]{2}\Z"
 
 
 class Validator(metaclass=abc.ABCMeta):

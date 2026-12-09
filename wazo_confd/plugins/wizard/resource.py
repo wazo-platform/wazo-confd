@@ -1,4 +1,4 @@
-# Copyright 2016-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from flask import request
@@ -10,14 +10,12 @@ from wazo_confd.helpers.restful import ErrorCatchingResource
 
 from .access_restriction import wazo_unconfigured
 
-ADMIN_PASSWORD_REGEX = (
-    r'^[a-zA-Z0-9\!\"\#\$\%\&\'\(\)\*\+\,\.\/\:\;\<\=\>\?\@\[\\\]\^\_\`\{\|\}\-]{4,64}$'
-)
-IP_ADDRESS_REGEX = r'^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$'
+ADMIN_PASSWORD_REGEX = r'^[a-zA-Z0-9\!\"\#\$\%\&\'\(\)\*\+\,\.\/\:\;\<\=\>\?\@\[\\\]\^\_\`\{\|\}\-]{4,64}\Z'
+IP_ADDRESS_REGEX = r'^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\Z'
 BASE_HOSTNAME_REGEX = r'[a-zA-Z0-9](?:[a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?'
-HOSTNAME_REGEX = r'^{}$'.format(BASE_HOSTNAME_REGEX)
-DOMAIN_REGEX = r'^(?:{}\.)*({})$'.format(BASE_HOSTNAME_REGEX, BASE_HOSTNAME_REGEX)
-INTERFACE_REGEX = r'^[\w\-\:\.]{1,64}$'
+HOSTNAME_REGEX = r'^{}\Z'.format(BASE_HOSTNAME_REGEX)
+DOMAIN_REGEX = r'^(?:{}\.)*({})\Z'.format(BASE_HOSTNAME_REGEX, BASE_HOSTNAME_REGEX)
+INTERFACE_REGEX = r'^[\w\-\:\.]{1,64}\Z'
 
 
 class WizardNetworkSchema(BaseSchema):

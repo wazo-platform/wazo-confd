@@ -1,4 +1,4 @@
-# Copyright 2018-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2018-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from marshmallow import fields, post_dump, post_load
@@ -6,9 +6,16 @@ from marshmallow.validate import Length, NoneOf, OneOf, Range, Regexp
 from xivo_dao.alchemy.dialaction import Dialaction
 
 from wazo_confd.helpers.destination import DestinationField
-from wazo_confd.helpers.mallow import BaseSchema, Link, ListLink, Nested, StrictBoolean
+from wazo_confd.helpers.mallow import (
+    AsteriskLine,
+    BaseSchema,
+    Link,
+    ListLink,
+    Nested,
+    StrictBoolean,
+)
 
-NAME_REGEX = r'^[-_.a-zA-Z0-9]+$'
+NAME_REGEX = r'^[-_.a-zA-Z0-9]+\Z'
 
 
 class QueueSchema(BaseSchema):
@@ -18,7 +25,7 @@ class QueueSchema(BaseSchema):
         validate=(Regexp(NAME_REGEX), NoneOf(['general']), Length(max=128)),
         required=True,
     )
-    label = fields.String(validate=Length(max=128), load_default=None)
+    label = fields.String(validate=[Length(max=128), AsteriskLine()], load_default=None)
     data_quality = StrictBoolean(attribute='data_quality_bool')
     dtmf_hangup_callee_enabled = StrictBoolean()
     dtmf_hangup_caller_enabled = StrictBoolean()
@@ -32,8 +39,12 @@ class QueueSchema(BaseSchema):
     timeout = fields.Integer(validate=Range(min=0), allow_none=True)
     announce_hold_time_on_entry = StrictBoolean()
     ignore_forward = StrictBoolean(attribute='ignore_forward_bool')
-    preprocess_subroutine = fields.String(validate=Length(max=79), allow_none=True)
-    music_on_hold = fields.String(validate=Length(max=128), allow_none=True)
+    preprocess_subroutine = fields.String(
+        validate=[Length(max=79), AsteriskLine()], allow_none=True
+    )
+    music_on_hold = fields.String(
+        validate=[Length(max=128), AsteriskLine()], allow_none=True
+    )
     wait_time_threshold = fields.Integer(validate=Range(min=0), allow_none=True)
     wait_time_destination = DestinationField(allow_none=True)
     wait_ratio_threshold = fields.Float(validate=Range(min=0), allow_none=True)
@@ -41,10 +52,14 @@ class QueueSchema(BaseSchema):
     caller_id_mode = fields.String(
         validate=OneOf(['prepend', 'overwrite', 'append']), allow_none=True
     )
-    caller_id_name = fields.String(validate=Length(max=80), allow_none=True)
+    caller_id_name = fields.String(
+        validate=[Length(max=80), AsteriskLine()], allow_none=True
+    )
     mark_answered_elsewhere = StrictBoolean(attribute='mark_answered_elsewhere_bool')
     enabled = StrictBoolean()
-    options = fields.List(fields.List(fields.String(), validate=Length(equal=2)))
+    options = fields.List(
+        fields.List(fields.String(validate=AsteriskLine()), validate=Length(equal=2))
+    )
     links = ListLink(Link('queues'))
 
     extensions = Nested(

@@ -67,6 +67,35 @@ def check_bogus_field_returns_error(
     response.assert_match(400, re.compile(re.escape(message)))
 
 
+CONTROL_CHARACTER_VALUES = ('Sales\nextra = line', 'Sales\tdesk')
+
+
+def check_control_characters_refused(
+    request, field, required_field=None, wrap=None, name=None
+):
+    # the message must be in that field's own list, which may also hold a
+    # pattern error
+    regex = re.compile(
+        rf"(?<![\w'])'?{re.escape(name or field)}'?: "
+        r"\[[^\]]*'Must not contain control characters'[^\]]*\]"
+    )
+    for value in CONTROL_CHARACTER_VALUES:
+        body = dict(required_field or {})
+        body[field] = wrap(value) if wrap else value
+        response = request(body)
+        response.assert_match(400, regex)
+
+
+def check_option_control_characters_refused(request, field, required_field=None):
+    # an option is a [key, value] pair: its errors are keyed by index 0 or 1
+    check_control_characters_refused(
+        request, field, required_field, wrap=lambda value: [[value, 'x']], name='0'
+    )
+    check_control_characters_refused(
+        request, field, required_field, wrap=lambda value: [['x', value]], name='1'
+    )
+
+
 def check_bogus_field_returns_error_matching_regex(request, field, bogus, regex):
     response = request({field: bogus})
     response.assert_match(400, re.compile(regex))
