@@ -16,6 +16,7 @@ See [file-structure.md](https://raw.githubusercontent.com/wazo-platform/wazo-not
 ## Dependencies
 
 This python project specifies its python dependencies in the [`requirements.txt`](./requirements.txt) file.
+System and python dependencies are also declared in the [`debian/control`](./debian/control) file.
 
 ## Packaging
 
@@ -26,6 +27,7 @@ Debian packaging is also supported, see the [debian/](./debian) directory.
 ## CI
 
 This project has a [Jenkinsfile](./Jenkinsfile) for CI/CD infrastructure in the jenkins.wazo.community domain.
+CI on github PRs rely on zuul CI/CD (zuul.wazo.community/zuul), see [`zuul.yaml`](./zuul.yaml).
 
 ## Docker
 
