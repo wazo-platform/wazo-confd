@@ -656,7 +656,7 @@ def test_line_presence_view_on_user_without_line(user):
 @fixtures.user(firstname='Zoé-Alice')
 @fixtures.user(firstname='Zoé-Bob')
 @fixtures.user(firstname='Zoé-Charlie')
-def test_line_presence_view_collated_sort(user_a, user_b, user_c):
+def test_line_presence_view_sort(user_a, user_b, user_c):
     response = confd.users.get(view='line_presence', order='firstname', direction='asc')
     created_uuids = {user_a['uuid'], user_b['uuid'], user_c['uuid']}
     ordered_created = [
@@ -720,6 +720,35 @@ def test_search_on_directory_view(user):
 
     for field, term in searches.items():
         check_search(url, field, term, user[field])
+
+
+@fixtures.user(firstname='Дмитрий', lastname='Иванов')
+@fixtures.user(firstname='Dmitrii', lastname='Ivanov')
+def test_search_non_latin_and_romanized_names(cyrillic, latin):
+    for term in ('Иванов', 'ivanov', 'Дмитрий', 'dmitrii ivanov'):
+        for view in (None, 'directory', 'summary', 'line_presence'):
+            response = confd.users.get(search=term, view=view)
+            assert_that(
+                response.items,
+                contains_inanyorder(
+                    has_entries(uuid=cyrillic['uuid']),
+                    has_entries(uuid=latin['uuid']),
+                ),
+            )
+
+
+@fixtures.user(firstname='Alice', lastname='Before', description='before')
+def test_search_after_edit(user):
+    confd.users(user['uuid']).put(
+        lastname='Иванов', caller_id='"Zoé"', description='Straße'
+    ).assert_updated()
+
+    for term in ('ivanov', 'zoe', 'strasse'):
+        response = confd.users.get(search=term)
+        assert_that(response.items, has_item(has_entries(uuid=user['uuid'])))
+
+    response = confd.users.get(search='before')
+    assert_that(response.items, not_(has_item(has_entries(uuid=user['uuid']))))
 
 
 @fixtures.user()
@@ -848,6 +877,33 @@ def test_sorting_offset_limit(user1, user2):
 
     s.check_offset(url, user1, user2, 'firstname', 'firstname')
     s.check_limit(url, user1, user2, 'firstname', 'firstname')
+
+
+@fixtures.user(firstname='Ãlberto', lastname='sort-names')
+@fixtures.user(firstname='alice', lastname='sort-names')
+@fixtures.user(firstname='Борис', lastname='sort-names')
+def test_sorting_ignores_accents_and_case(alberto, alice, boris):
+    response = confd.users.get(search='sort-names', order='firstname')
+    assert_that(
+        response.items,
+        contains_exactly(
+            has_entries(uuid=alberto['uuid']),
+            has_entries(uuid=alice['uuid']),
+            has_entries(uuid=boris['uuid']),
+        ),
+    )
+
+
+@fixtures.user(firstname='sort-exten')
+@fixtures.user(firstname='sort-exten')
+@fixtures.line_sip()
+@fixtures.line_sip()
+@fixtures.extension(exten='1502')
+@fixtures.extension(exten='1501')
+def test_sorting_by_exten(user1, user2, line1, line2, exten1, exten2):
+    with a.user_line(user1, line1), a.line_extension(line1, exten1):
+        with a.user_line(user2, line2), a.line_extension(line2, exten2):
+            s.check_sorting(confd.users.get, user2, user1, 'exten', 'sort-exten')
 
 
 @fixtures.user()
