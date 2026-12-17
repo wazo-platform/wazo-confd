@@ -11,8 +11,27 @@ See the project [README.md](./README.md) for basic information about the project
 
 ## Structure
 
-This project follows the wazo daemon file structure conventions.
-See [file-structure.md](https://raw.githubusercontent.com/wazo-platform/wazo-notebook/refs/heads/master/file-structure.md).
+Each REST resource is a plugin in `wazo_confd/plugins/<name>/`, usually made of:
+
+- `plugin.py`: builds the service and registers the routes;
+- `resource.py`: HTTP endpoints and their required ACLs;
+- `schema.py`: marshmallow schemas validating and serializing the bodies;
+- `service.py`: business logic;
+- `validator.py`: validation that needs the database or other resources;
+- `notifier.py`: bus events and sysconfd requests sent after a change;
+- `api.yml`: OpenAPI specification of the endpoints.
+
+A new plugin MUST be declared both in the `wazo_confd.plugins` entry points of
+[`setup.py`](./setup.py) and in `enabled_plugins` in
+[`wazo_confd/config.py`](./wazo_confd/config.py).
+
+Code shared between plugins is in `wazo_confd/helpers/`.
+
+The database models and most DAOs are in
+[xivo-dao](https://github.com/wazo-platform/xivo-dao), and the migrations in
+[xivo-manage-db](https://github.com/wazo-platform/xivo-manage-db).
+
+API changes are listed in [`CHANGELOG.md`](./CHANGELOG.md).
 
 ## Dependencies
 
@@ -24,7 +43,7 @@ System and python dependencies are also declared in the
 ## Packaging
 
 This project relies on setuptools for python packaging. See
-[setup.py](./setup.py) and [setup.cfg](./setup.cfg).
+[setup.py](./setup.py).
 
 Debian packaging is also supported, see the [debian/](./debian) directory.
 
@@ -32,7 +51,8 @@ Debian packaging is also supported, see the [debian/](./debian) directory.
 
 This project has a [Jenkinsfile](./Jenkinsfile) for CI/CD infrastructure in the
 jenkins.wazo.community domain.
-CI on github PRs rely on zuul CI/CD (zuul.wazo.community/zuul), see [`zuul.yaml`](./zuul.yaml).
+CI on github PRs relies on zuul CI/CD (zuul.wazo.community/zuul), see
+[`zuul.yaml`](./zuul.yaml).
 
 ## Docker
 
@@ -40,28 +60,37 @@ This project can be built into a docker image using the [Dockerfile](./Dockerfil
 
 ## Tests
 
-- tox is used to manage python virtual environments for testing, as well as a
-  command runner entrypoint for linters;
-- unit tests use the python standard library `unittest` framework, and are
-  scattered in `tests/` directories and `test_*.py` files across the codebase
-  under the `wazo_confd` package;
-- integration tests use the pytest framework, along with the `wazo_test_helpers`
-  library, and are scattered in `integration_tests/` directories and `test_*.py`
-  files across the codebase under the `integration_tests` package;
+tox manages the virtual environments and runs the tests and linters:
 
-See the project [README.md](./README.md) for information on tests.
+```sh
+tox -e linters
+tox -e py311
+tox exec -e py311 -- pytest wazo_confd/helpers/tests/test_converter.py
+tox -e integration
+tox -e integration -- suite/base/test_moh.py
+```
 
-### integration tests
+- unit tests mostly use the python standard library `unittest` framework, are run
+  by pytest, and are in the `tests/` directory of the package they cover;
+- integration tests use pytest and the `wazo_test_helpers` library, and are in
+  `integration_tests/suite/`.
 
-See also [integration_tests/README.md](./integration_tests/README.md).
+### Integration tests
 
-You SHOULD use `tox -eintegration` to run integration tests at least once to make
-sure the docker images are built.
+Integration tests require Docker. See
+[integration_tests/README.md](./integration_tests/README.md) for the test helpers
+and fixtures.
 
-You MAY use `tox exec -eintegration -- <command>` to run an arbitrary shell
-command in the integration test virtual environment without rebuilding the docker
-images, which is faster. In doubt, `tox -eintegration` avoids issues from
-out-of-date docker images.
+`tox -e integration` rebuilds the docker images on every run. You SHOULD use it
+for the first run, and after changing `requirements.txt`, the `Dockerfile` or the
+entry points in `setup.py`.
+
+The source code is mounted in the container, so after any other change you MAY
+skip the rebuild:
+
+```sh
+tox exec -e integration -- pytest suite/base/test_moh.py
+```
 
 ## Rules
 
@@ -69,9 +98,8 @@ out-of-date docker images.
   - [Wazo contribution guide](https://wazo-platform.org/contribute/code/),
   - [REST API guidelines](https://wazo-platform.org/contribute/rest/),
   - [general daemon guidelines](https://wazo-platform.org/uc-doc/contributors/guidelines/),
-  - [style guide](https://wazo-platform.org/uc-doc/contributors/style_guide/),
-  - [wazo daemon file structure](https://raw.githubusercontent.com/wazo-platform/wazo-notebook/refs/heads/master/file-structure.md);
-- you MUST follow the existing structure and conventions of the project, and
-  avoid deviating from them, unless explicitly instructed;
-- you CAN suggest improvements to the structure and conventions if relevant to
-  the task at hand;
+  - [style guide](https://wazo-platform.org/uc-doc/contributors/style_guide/);
+- you MUST follow the existing structure and conventions of the project, and avoid
+  deviating from them, unless explicitly instructed;
+- you CAN suggest improvements to the structure and conventions if relevant to the
+  task at hand.
