@@ -1,5 +1,18 @@
 # Changelog
 
+## 27.01
+
+* `GET /1.1/users`:
+  * `search` finds a name in a non-Latin script, typed as stored or romanized:
+    `Иванов` and `Ivanov` each find both spellings
+  * `search` no longer ignores accents in `userfield`, `email`,
+    `mobile_phone_number`, `username`, `outgoing_caller_id` and
+    `preprocess_subroutine`
+  * Names and descriptions are sorted without regard to accents, and the
+    default order also ignores case
+  * `order` now works with `exten`, `extension`, `context`,
+    `provisioning_code` and `voicemail_number`
+
 ## 26.12
 
 * Routes writing free-text fields to the Asterisk configuration now return 400 on control

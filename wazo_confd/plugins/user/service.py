@@ -45,7 +45,7 @@ class UserService(UserBaseService):
         for user_with_fk in users_with_fk:
             self.device_updater.update_for_user(user_with_fk)
 
-    def search_collated(self, parameters, tenant_uuids=None):
+    def search(self, parameters, tenant_uuids=None):
         limit = parameters.get('limit')
         if limit is None or limit > self._paginated_user_strategy_threshold:
             selected_strategy = strategy.user_unpaginated_strategy
@@ -53,7 +53,7 @@ class UserService(UserBaseService):
             selected_strategy = strategy.no_strategy
 
         with self.dao.query_options(*selected_strategy):
-            return self.dao.search_collated(tenant_uuids=tenant_uuids, **parameters)
+            return self.dao.search(tenant_uuids=tenant_uuids, **parameters)
 
 
 def build_service(provd_client, paginated_user_strategy_threshold):
