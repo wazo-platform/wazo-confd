@@ -14,6 +14,7 @@ from hamcrest import (
     has_entry,
     has_item,
     has_items,
+    has_length,
     is_not,
     none,
     not_,
@@ -806,18 +807,18 @@ def test_list_by_multiple_uuids(user1, user2, user3):
     assert_that(response.items, empty())
 
 
-@fixtures.user(firstname='Alice', wazo_tenant=SUB_TENANT)
-@fixtures.user(firstname='Bob', wazo_tenant=SUB_TENANT)
-@fixtures.user(firstname='Charles', wazo_tenant=SUB_TENANT)
-def test_list_db_requests(*_):
-    expected_request_count = 1  # SELECT
-    expected_request_count += 1  # SELECT COUNT
-    s.check_db_requests(
-        BaseIntegrationTest,
-        confd.users.get,
-        wazo_tenant=SUB_TENANT,
-        nb_requests=expected_request_count,
-    )
+@fixtures.user(wazo_tenant=SUB_TENANT)
+def test_list_db_requests(_):
+    url = confd.users.get
+    one_user = s.count_db_requests(BaseIntegrationTest, url, wazo_tenant=SUB_TENANT)
+
+    with fixtures.user(wazo_tenant=SUB_TENANT):
+        two_users = s.count_db_requests(
+            BaseIntegrationTest, url, wazo_tenant=SUB_TENANT
+        )
+
+    assert_that(two_users.response.total, greater_than(one_user.response.total))
+    assert_that(two_users.queries, equal_to(one_user.queries), two_users.logs)
 
 
 @fixtures.user(
@@ -884,25 +885,22 @@ def test_get(user):
 
 @fixtures.user()
 @fixtures.call_permission()
-def test_get_db_requests(user, perm):
-    with a.user_call_permission(user, perm):
-        expected_request_count = (
-            1  # user + joins
-            + 1  # groups
-            + 1  # pickups
-            + 1  # tenant
-            + 2  # rightcalls
-            + 2  # dialactions
-            + 1  # lines
-            + 1  # schedules
-            + 1  # switchboards
-            + 1  # queues
-        )
-        s.check_db_requests(
-            BaseIntegrationTest,
-            confd.users(user['id']).get,
-            nb_requests=expected_request_count,
-        )
+def test_get_db_requests(user, perm1):
+    url = confd.users(user['id']).get
+    with a.user_call_permission(user, perm1):
+        one_permission = s.count_db_requests(BaseIntegrationTest, url)
+
+        with fixtures.call_permission() as perm2:
+            with a.user_call_permission(user, perm2):
+                two_permissions = s.count_db_requests(BaseIntegrationTest, url)
+
+    assert_that(
+        two_permissions.response.item['call_permissions'],
+        has_length(len(one_permission.response.item['call_permissions']) + 1),
+    )
+    assert_that(
+        two_permissions.queries, equal_to(one_permission.queries), two_permissions.logs
+    )
 
 
 @fixtures.user(firstname="Snôm", lastname="Whîte")

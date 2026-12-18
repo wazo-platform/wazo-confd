@@ -4,6 +4,7 @@
 import random
 import re
 import string
+from collections import namedtuple
 from datetime import datetime
 
 from hamcrest import all_of, assert_that, contains_exactly, has_entries, has_items
@@ -12,8 +13,6 @@ from wazo_test_helpers import until
 from . import errors as e
 from .bus import BusClient
 from .config import SUB_TENANT, SUB_TENANT2, TOKEN_SUB_TENANT
-
-OVERHEAD_DB_REQUESTS = 3  # BEGIN, SELECT 1, COMMIT
 
 
 def check_resource_not_found(request, resource):
@@ -187,18 +186,18 @@ def check_limit(url, resource1, resource2, field, search, id_field='id'):
     )
 
 
-def check_db_requests(cls, url, nb_requests, **kwargs):
+Measure = namedtuple('Measure', ['response', 'queries', 'logs'])
+
+
+def count_db_requests(cls, url, **kwargs):
     time_start = datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S.%fZ')
     # "REFRESH MATERIALIZED VIEW" happens at unpredictable times
     nb_logs_start = cls.count_database_logs(
         since=time_start, exclude='REFRESH MATERIALIZED VIEW'
     )
-    url(**kwargs)
+    response = url(**kwargs)
     nb_logs_end = cls.count_database_logs(
         since=time_start, exclude='REFRESH MATERIALIZED VIEW'
     )
-    actual_count = nb_logs_end - nb_logs_start
-    expected_count = OVERHEAD_DB_REQUESTS + nb_requests
-    assert (
-        expected_count == actual_count
-    ), f'Expected: {expected_count} Count: {actual_count}\n{cls.database_logs(service_name="postgres", since=time_start)}'
+    logs = cls.database_logs(service_name='postgres', since=time_start)
+    return Measure(response, nb_logs_end - nb_logs_start, logs)

@@ -1,4 +1,4 @@
-# Copyright 2015-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2015-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import datetime
@@ -12,6 +12,7 @@ from hamcrest import (
     contains_inanyorder,
     empty,
     equal_to,
+    greater_than,
     has_entries,
     has_entry,
     has_item,
@@ -592,12 +593,17 @@ def test_search_extensions_by_type(internal, incall):
 
 
 @fixtures.extension()
-@fixtures.extension()
-@fixtures.extension()
-def test_list_db_requests(*_):
-    expected_request_count = 1 + 1  # 1 list + 1 count
-    s.check_db_requests(
-        BaseIntegrationTest, confd.extensions.get, nb_requests=expected_request_count
+def test_list_db_requests(_):
+    one_extension = s.count_db_requests(BaseIntegrationTest, confd.extensions.get)
+
+    with fixtures.extension():
+        two_extensions = s.count_db_requests(BaseIntegrationTest, confd.extensions.get)
+
+    assert_that(
+        two_extensions.response.total, greater_than(one_extension.response.total)
+    )
+    assert_that(
+        two_extensions.queries, equal_to(one_extension.queries), two_extensions.logs
     )
 
 

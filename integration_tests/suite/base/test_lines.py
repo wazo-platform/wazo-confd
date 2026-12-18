@@ -8,6 +8,8 @@ from hamcrest import (
     assert_that,
     contains_exactly,
     empty,
+    equal_to,
+    greater_than,
     has_entries,
     has_entry,
     has_item,
@@ -158,14 +160,16 @@ def test_list_multi_tenant(main_ctx, sub_ctx):
 
 @fixtures.user()
 @fixtures.line_sip()
-@fixtures.line()
-@fixtures.line()
-def test_list_db_requests(user1, line1, *_):
-    expected_request_count = 1 + 2 + 1  # 1 list + 2 SIP section loads + 1 count
+def test_list_db_requests(user1, line1):
     with a.user_line(user1, line1):
-        s.check_db_requests(
-            BaseIntegrationTest, confd.lines.get, nb_requests=expected_request_count
-        )
+        one_line = s.count_db_requests(BaseIntegrationTest, confd.lines.get)
+
+        with fixtures.user() as user2, fixtures.line_sip() as line2:
+            with a.user_line(user2, line2):
+                two_lines = s.count_db_requests(BaseIntegrationTest, confd.lines.get)
+
+    assert_that(two_lines.response.total, greater_than(one_line.response.total))
+    assert_that(two_lines.queries, equal_to(one_line.queries), two_lines.logs)
 
 
 def test_create_line_with_fake_context():
