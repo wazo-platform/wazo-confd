@@ -161,7 +161,7 @@ def test_list_multi_tenant(main_ctx, sub_ctx):
 @fixtures.line()
 @fixtures.line()
 def test_list_db_requests(user1, line1, *_):
-    expected_request_count = 1 + 1  # 1 list + 1 count
+    expected_request_count = 1 + 2 + 1  # 1 list + 2 SIP section loads + 1 count
     with a.user_line(user1, line1):
         s.check_db_requests(
             BaseIntegrationTest, confd.lines.get, nb_requests=expected_request_count
