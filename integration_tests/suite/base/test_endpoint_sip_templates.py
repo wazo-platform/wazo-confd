@@ -9,6 +9,8 @@ from hamcrest import (
     contains_exactly,
     contains_inanyorder,
     empty,
+    equal_to,
+    greater_than,
     has_entries,
     has_entry,
     has_item,
@@ -200,13 +202,16 @@ def test_sorting_offset_limit(sip1, sip2):
 
 
 @fixtures.sip_template()
-@fixtures.sip_template()
-def test_list_db_requests(*_):
-    expected_request_count = 1 + 1  # 1 list + 1 count
-    s.check_db_requests(
-        BaseIntegrationTest,
-        confd.endpoints.sip.templates.get,
-        nb_requests=expected_request_count,
+def test_list_db_requests(_):
+    url = confd.endpoints.sip.templates.get
+    one_template = s.count_db_requests(BaseIntegrationTest, url)
+
+    with fixtures.sip_template():
+        two_templates = s.count_db_requests(BaseIntegrationTest, url)
+
+    assert_that(two_templates.response.total, greater_than(one_template.response.total))
+    assert_that(
+        two_templates.queries, equal_to(one_template.queries), two_templates.logs
     )
 
 

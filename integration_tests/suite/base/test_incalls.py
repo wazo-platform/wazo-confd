@@ -6,6 +6,8 @@ from hamcrest import (
     assert_that,
     contains_inanyorder,
     empty,
+    equal_to,
+    greater_than,
     has_entries,
     has_entry,
     has_item,
@@ -558,11 +560,12 @@ def test_get_incalls_relation_when_switchboard_destination(switchboard):
     confd.incalls(incall2['id']).delete().assert_deleted()
 
 
-# Note: Until we have a better way to mesure query performance,
-# this test makes sure we are using joinedload instead of lazyloading
 @fixtures.incall()
-def test_list_db_requests(*_):
-    expected_request_count = 1 + 1  # 1 list (w/ joinedload) + 1 count
-    s.check_db_requests(
-        BaseIntegrationTest, confd.incalls.get, nb_requests=expected_request_count
-    )
+def test_list_db_requests(_):
+    one_incall = s.count_db_requests(BaseIntegrationTest, confd.incalls.get)
+
+    with fixtures.incall():
+        two_incalls = s.count_db_requests(BaseIntegrationTest, confd.incalls.get)
+
+    assert_that(two_incalls.response.total, greater_than(one_incall.response.total))
+    assert_that(two_incalls.queries, equal_to(one_incall.queries), two_incalls.logs)

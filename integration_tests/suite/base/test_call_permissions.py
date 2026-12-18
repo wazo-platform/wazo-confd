@@ -1,4 +1,4 @@
-# Copyright 2016-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from hamcrest import (
@@ -6,6 +6,8 @@ from hamcrest import (
     assert_that,
     contains_inanyorder,
     empty,
+    equal_to,
+    greater_than,
     has_entries,
     has_entry,
     has_item,
@@ -125,15 +127,19 @@ def test_list_multi_tenant(main, sub):
     assert_that(response.items, has_items(main, sub))
 
 
-# Note: Until we have a better way to mesure query performance,
-# this test makes sure we are using joinedload instead of lazyloading
 @fixtures.call_permission(wazo_tenant=MAIN_TENANT)
-def test_list_db_requests(*_):
-    expected_request_count = 1 + 4 + 1  # 1 list with 4 selectin + 1 count
-    s.check_db_requests(
-        BaseIntegrationTest,
-        confd.callpermissions.get,
-        nb_requests=expected_request_count,
+def test_list_db_requests(_):
+    url = confd.callpermissions.get
+    one_permission = s.count_db_requests(BaseIntegrationTest, url)
+
+    with fixtures.call_permission(wazo_tenant=MAIN_TENANT):
+        two_permissions = s.count_db_requests(BaseIntegrationTest, url)
+
+    assert_that(
+        two_permissions.response.total, greater_than(one_permission.response.total)
+    )
+    assert_that(
+        two_permissions.queries, equal_to(one_permission.queries), two_permissions.logs
     )
 
 
