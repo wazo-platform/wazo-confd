@@ -199,8 +199,8 @@ def test_sorting_offset_limit(sip1, sip2):
     s.check_limit(url, sip1, sip2, 'name', 'sort', 'uuid')
 
 
-@fixtures.sip()
-@fixtures.sip()
+@fixtures.sip_template()
+@fixtures.sip_template()
 def test_list_db_requests(*_):
     expected_request_count = 1 + 1  # 1 list + 1 count
     s.check_db_requests(
