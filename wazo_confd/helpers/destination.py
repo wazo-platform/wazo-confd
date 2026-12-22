@@ -520,7 +520,6 @@ class DestinationField(Nested):
         super().__init__(BaseDestinationSchema, **kwargs)
 
     def _deserialize(self, value, attr, data, partial=None, **kwargs):
-        self.schema.context = self.context
         base = super()._deserialize(value, attr, data, partial=partial, **kwargs)
         type_ = base['type']
         field = self._fields[type_]
