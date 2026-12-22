@@ -24,6 +24,7 @@ class _ParentSchema(BaseSchema):
     child = Nested(_ChildSchema)
 
 
+# DELETE ME WHEN marshmallow>=3.20, with the fields.Inferred.__init__ patch
 class TestInferredField(unittest.TestCase):
     def test_schema_creation_does_not_modify_the_field_class(self):
         before = fields.Field._creation_index

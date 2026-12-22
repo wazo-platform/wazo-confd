@@ -8,6 +8,7 @@ from flask_restful import abort
 from marshmallow import EXCLUDE, Schema, fields, pre_load, validate
 from marshmallow.exceptions import ValidationError
 
+# DELETE ME WHEN marshmallow>=3.20: from here to the fields.Inferred.__init__ patch
 _INFERRED_STATE = dict(fields.Inferred().__dict__)
 
 
