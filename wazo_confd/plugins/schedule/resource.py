@@ -1,4 +1,4 @@
-# Copyright 2017-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2017-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from flask import url_for
@@ -7,12 +7,9 @@ from xivo_dao.alchemy.schedule import Schedule
 from wazo_confd.auth import required_acl
 from wazo_confd.helpers.restful import ItemResource, ListResource
 
-from .schema import ScheduleSchema
-
 
 class ScheduleList(ListResource):
     model = Schedule
-    schema = ScheduleSchema
 
     def build_headers(self, schedule):
         return {'Location': url_for('schedules', id=schedule.id, _external=True)}
@@ -27,7 +24,6 @@ class ScheduleList(ListResource):
 
 
 class ScheduleItem(ItemResource):
-    schema = ScheduleSchema
     has_tenant_uuid = True
 
     @required_acl('confd.schedules.{id}.read')

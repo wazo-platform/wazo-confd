@@ -1,4 +1,4 @@
-# Copyright 2015-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2015-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from wazo_provd_client import Client as ProvdClient
@@ -6,6 +6,12 @@ from wazo_provd_client import Client as ProvdClient
 from ..user_import.wazo_user_service import build_service as build_wazo_user_service
 from .middleware import UserMiddleWare
 from .resource import UserItem, UserList
+from .schema import (
+    UserDirectorySchema,
+    UserLinePresenceSchema,
+    UserSchema,
+    UserSummarySchema,
+)
 from .service import build_service, build_service_callservice, build_service_forward
 from .sub_resources.middleware import UserForwardMiddleWare
 from .sub_resources.resource import (
@@ -38,6 +44,12 @@ class Plugin:
 
         user_middleware = UserMiddleWare(service, wazo_user_service, middleware_handle)
         middleware_handle.register('user', user_middleware)
+        user_schema = UserSchema()
+        view_schemas = {
+            'directory': UserDirectorySchema(),
+            'summary': UserSummarySchema(),
+            'line_presence': UserLinePresenceSchema(),
+        }
 
         user_forward_association_middleware = UserForwardMiddleWare(service_forward)
         middleware_handle.register(
@@ -52,6 +64,7 @@ class Plugin:
             resource_class_args=(
                 service,
                 user_middleware,
+                user_schema,
             ),
         )
 
@@ -62,6 +75,8 @@ class Plugin:
             resource_class_args=(
                 service,
                 user_middleware,
+                user_schema,
+                view_schemas,
             ),
         )
 

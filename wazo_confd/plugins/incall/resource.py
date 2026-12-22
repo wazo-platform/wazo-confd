@@ -1,4 +1,4 @@
-# Copyright 2016-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from flask import request, url_for
@@ -7,15 +7,12 @@ from xivo_dao.alchemy.incall import Incall
 from wazo_confd.auth import required_acl
 from wazo_confd.helpers.restful import ItemResource, ListResource, build_tenant
 
-from .schema import IncallSchema
-
 
 class IncallList(ListResource):
     model = Incall
-    schema = IncallSchema
 
-    def __init__(self, service, middleware):
-        super().__init__(service)
+    def __init__(self, service, middleware, schema):
+        super().__init__(service, schema)
         self._middleware = middleware
 
     def build_headers(self, incall):
@@ -33,11 +30,10 @@ class IncallList(ListResource):
 
 
 class IncallItem(ItemResource):
-    schema = IncallSchema
     has_tenant_uuid = True
 
-    def __init__(self, service, middleware):
-        super().__init__(service)
+    def __init__(self, service, middleware, schema):
+        super().__init__(service, schema)
         self._middleware = middleware
 
     @required_acl('confd.incalls.{id}.read')

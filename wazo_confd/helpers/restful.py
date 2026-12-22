@@ -39,6 +39,15 @@ class ConfdResource(ErrorCatchingResource):
         auth_verifier.verify_token,
     ] + ErrorCatchingResource.method_decorators
 
+    schema: type[BaseSchema]
+    _loaded_schema: BaseSchema | None = None
+
+    def get_schema(self) -> BaseSchema:
+        # A plugin may build its schema once, at load; else one is built per request
+        if self._loaded_schema is None:
+            return self.schema()
+        return self._loaded_schema
+
     def _has_write_tenant_uuid(self):
         return (
             self._has_write_tenant_uuid_sqlalchemy()
@@ -73,9 +82,10 @@ class ConfdResource(ErrorCatchingResource):
 
 
 class ListResource(ConfdResource):
-    def __init__(self, service):
+    def __init__(self, service, schema: BaseSchema | None = None):
         super().__init__()
         self.service = service
+        self._loaded_schema = schema
 
     def get(self, *args, **kwargs):
         params = self.search_params()
@@ -85,7 +95,7 @@ class ListResource(ConfdResource):
             search_kwargs['tenant_uuids'] = tenant_uuids
 
         total, items = self.service.search(params, **search_kwargs)
-        return {'total': total, 'items': self.schema().dump(items, many=True)}
+        return {'total': total, 'items': self.get_schema().dump(items, many=True)}
 
     def search_params(self):
         return list_schema.load(request.args)
@@ -100,11 +110,11 @@ class ListResource(ConfdResource):
         return form
 
     def post(self, *args, **kwargs):
-        form = self.schema().load(request.get_json(force=True))
+        form = self.get_schema().load(request.get_json(force=True))
         form = self.add_tenant_to_form(form)
         model = self.model(**form)
         model = self.service.create(model)
-        return self.schema().dump(model), 201, self.build_headers(model)
+        return self.get_schema().dump(model), 201, self.build_headers(model)
 
     def build_headers(self, model):
         raise NotImplementedError()
@@ -113,14 +123,15 @@ class ListResource(ConfdResource):
 class ItemResource(ConfdResource):
     has_tenant_uuid = False
 
-    def __init__(self, service):
+    def __init__(self, service, schema: BaseSchema | None = None):
         super().__init__()
         self.service = service
+        self._loaded_schema = schema
 
     def get(self, id):
         kwargs = self._add_tenant_uuid()
         model = self.service.get(id, **kwargs)
-        return self.schema().dump(model)
+        return self.get_schema().dump(model)
 
     def put(self, id):
         kwargs = self._add_tenant_uuid()
@@ -129,7 +140,7 @@ class ItemResource(ConfdResource):
         return '', 204
 
     def parse_and_update(self, model, **kwargs):
-        form = self.schema().load(request.get_json(force=True), partial=True)
+        form = self.get_schema().load(request.get_json(force=True), partial=True)
         updated_fields = self.find_updated_fields(model, form)
         for name, value in form.items():
             setattr(model, name, value)
