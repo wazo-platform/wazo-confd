@@ -56,6 +56,36 @@ def flatten_nested(
     return flatten
 
 
+def split_queue_options(
+    actionarg2: str | None,
+) -> tuple[str | None, int | None, dict[str, str] | None]:
+    options = actionarg2.split(';') if actionarg2 else []
+    ring_time = None
+    skill_rule_id = None
+    variables = None
+    if len(options) == 1:
+        ring_time = options[0] or None
+    elif len(options) == 2:  # id is always bound with variables
+        skill_rule_id = int(options[0])
+        variables = options[1]
+    elif len(options) == 3:
+        ring_time = options[0]
+        skill_rule_id = int(options[1])
+        variables = options[2]
+
+    if not variables:
+        return ring_time, skill_rule_id, None
+    # dialplan interpret comma ...
+    return ring_time, skill_rule_id, json.loads(variables.replace('|', ','))
+
+
+def split_user_options(actionarg2: str | None) -> tuple[str | None, str | None]:
+    options = actionarg2.split(';') if actionarg2 else []
+    ring_time = options[0] or None if options else None
+    moh_uuid = options[1] if len(options) > 1 else None
+    return ring_time, moh_uuid
+
+
 class BaseDestinationSchema(Schema):
     class Meta:
         unknown = EXCLUDE
@@ -281,26 +311,11 @@ class QueueDestinationSchema(BaseDestinationSchema):
 
     @pre_dump
     def separate_action(self, data, **kwargs):
-        options = data.actionarg2.split(';') if data.actionarg2 else []
-        data.ring_time = None
-        data.skill_rule_id = None
-        data.skill_rule_variables = None
-        _skill_rule_variables = None
-        if len(options) == 1:
-            data.ring_time = options[0] or None
-        elif len(options) == 2:  # id is always bound with variables
-            data.skill_rule_id = options[0]
-            _skill_rule_variables = options[1] or None
-        elif len(options) == 3:
-            data.ring_time = options[0]
-            data.skill_rule_id = options[1]
-            _skill_rule_variables = options[2] or None
-
-        if _skill_rule_variables:
-            _skill_rule_variables = _skill_rule_variables.replace(
-                '|', ','
-            )  # dialplan interpret comma ...
-            data.skill_rule_variables = json.loads(_skill_rule_variables)
+        (
+            data.ring_time,
+            data.skill_rule_id,
+            data.skill_rule_variables,
+        ) = split_queue_options(data.actionarg2)
         return data
 
     @post_load
@@ -395,16 +410,7 @@ class UserDestinationSchema(BaseDestinationSchema):
 
     @pre_dump
     def separate_action(self, data, **kwargs):
-        options = data.actionarg2.split(';') if data.actionarg2 else []
-        data.ring_time = None
-        data.moh_uuid = None
-
-        if len(options) > 0:
-            data.ring_time = options[0] or None
-
-        if len(options) > 1:  # id is always bound with variables
-            data.moh_uuid = options[1]
-
+        data.ring_time, data.moh_uuid = split_user_options(data.actionarg2)
         return data
 
     @post_load
@@ -514,17 +520,12 @@ class DestinationField(Nested):
         return field._serialize(nested_obj, attr, obj)
 
 
-queue_destination_schema = QueueDestinationSchema()
-user_destination_schema = UserDestinationSchema()
-
-
 class OptionalGetSkillRuleFromActionArg2Resource(Validator):
     def __init__(self, dao_get):
         self.dao_get = dao_get
 
     def validate(self, model):
-        destination = queue_destination_schema.dump(model)
-        skill_rule_id = destination.get('skill_rule_id', None)
+        _, skill_rule_id, _ = split_queue_options(model.actionarg2)
         if not skill_rule_id:
             return
         try:
@@ -539,8 +540,7 @@ class GetMohFromActionArg2Resource(Validator):
         self._dao_get = dao_get
 
     def validate(self, model):
-        destination = user_destination_schema.dump(model)
-        moh_uuid = destination.get('moh_uuid', None)
+        _, moh_uuid = split_user_options(model.actionarg2)
         if not moh_uuid:
             return
 
