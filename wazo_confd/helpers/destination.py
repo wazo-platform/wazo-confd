@@ -481,90 +481,68 @@ class VoicemailDestinationSchema(BaseDestinationSchema):
 
 
 class DestinationField(Nested):
-    application_schemas = {
-        'callback_disa': CallBackDISADestinationSchema,
-        'callbackdisa': CallBackDISADestinationSchema,
-        'custom': CustomApplicationDestinationSchema,
-        'directory': DirectoryDestinationSchema,
-        'disa': DISADestinationSchema,
-        'fax_to_mail': FaxToMailDestinationSchema,
-        'faxtomail': FaxToMailDestinationSchema,
-        'voicemail': VoicemailMainDestinationSchema,
-        'voicemailmain': VoicemailMainDestinationSchema,
+    # Built once: creating fields on each load and dump is slow and uses up
+    # CPython type versions. The keys are the database names.
+    _fields = {
+        'application': Nested(ApplicationDestinationSchema),
+        'conference': Nested(ConferenceDestinationSchema),
+        'custom': Nested(CustomDestinationSchema),
+        'extension': Nested(ExtensionDestinationSchema),
+        'group': Nested(GroupDestinationSchema),
+        'endcall': Nested(HangupDestinationSchema),
+        'ivr': Nested(IVRDestinationSchema),
+        'none': Nested(NoneDestinationSchema),
+        'outcall': Nested(OutcallDestinationSchema),
+        'queue': Nested(QueueDestinationSchema),
+        'sound': Nested(SoundDestinationSchema),
+        'switchboard': Nested(SwitchboardDestinationSchema),
+        'user': Nested(UserDestinationSchema),
+        'voicemail': Nested(VoicemailDestinationSchema),
     }
 
-    hangup_schemas = {
-        'busy': BusyDestinationSchema,
-        'congestion': CongestionDestinationSchema,
-        'normal': NormalDestinationSchema,
-        'hangup': NormalDestinationSchema,
-    }
-
-    destination_schemas = {
-        'application': ApplicationDestinationSchema,
-        'conference': ConferenceDestinationSchema,
-        'custom': CustomDestinationSchema,
-        'extension': ExtensionDestinationSchema,
-        'group': GroupDestinationSchema,
-        'hangup': HangupDestinationSchema,
-        'endcall': HangupDestinationSchema,
-        'ivr': IVRDestinationSchema,
-        'none': NoneDestinationSchema,
-        'outcall': OutcallDestinationSchema,
-        'queue': QueueDestinationSchema,
-        'sound': SoundDestinationSchema,
-        'switchboard': SwitchboardDestinationSchema,
-        'user': UserDestinationSchema,
-        'voicemail': VoicemailDestinationSchema,
+    _subtype_fields = {
+        'application': {
+            'callbackdisa': Nested(CallBackDISADestinationSchema),
+            'custom': Nested(CustomApplicationDestinationSchema),
+            'directory': Nested(DirectoryDestinationSchema),
+            'disa': Nested(DISADestinationSchema),
+            'faxtomail': Nested(FaxToMailDestinationSchema),
+            'voicemailmain': Nested(VoicemailMainDestinationSchema),
+        },
+        'endcall': {
+            'busy': Nested(BusyDestinationSchema),
+            'congestion': Nested(CongestionDestinationSchema),
+            'hangup': Nested(NormalDestinationSchema),
+        },
     }
 
     def __init__(self, **kwargs):
-        # FIXME(sileht): I'm not sure validation works here...
-        # This of dynamic nesterd stuffs should not done like this.
-        kwargs["unknown"] = EXCLUDE
         super().__init__(BaseDestinationSchema, **kwargs)
-        # Built once: creating fields on each load and dump is slow and uses up
-        # CPython type versions. Shared by the copies of this field.
-        self._nested_fields = {
-            schema: Nested(schema, **kwargs)
-            for schemas in (
-                self.destination_schemas,
-                self.application_schemas,
-                self.hangup_schemas,
-            )
-            for schema in schemas.values()
-        }
 
     def _deserialize(self, value, attr, data, partial=None, **kwargs):
         self.schema.context = self.context
         base = super()._deserialize(value, attr, data, partial=partial, **kwargs)
-        schema = self.destination_schemas[base['type']]
+        type_ = base['type']
+        field = self._fields[type_]
 
-        if base['type'] == 'application':
-            base = self._nested_fields[schema]._deserialize(value, attr, data, **kwargs)
-            schema = self.application_schemas[base['subtype']]
+        if type_ in self._subtype_fields:
+            # Its errors are those of a missing or unknown subtype
+            base = field._deserialize(value, attr, data, **kwargs)
+            field = self._subtype_fields[type_][base['subtype']]
 
-        if base['type'] == 'endcall':
-            base = self._nested_fields[schema]._deserialize(value, attr, data, **kwargs)
-            schema = self.hangup_schemas[base['subtype']]
-
-        return self._nested_fields[schema]._deserialize(value, attr, data, **kwargs)
+        return field._deserialize(value, attr, data, **kwargs)
 
     def _serialize(self, nested_obj, attr, obj):  # type: ignore[override]
-        base = super()._serialize(nested_obj, attr, obj)
-        if not base:
-            return base
-        schema = self.destination_schemas[base['type']]
+        if nested_obj is None:
+            return None
 
-        if base['type'] == 'application':
-            base = self._nested_fields[schema]._serialize(nested_obj, attr, obj)
-            schema = self.application_schemas[base['application']]
+        type_ = nested_obj.type
+        if type_ in self._subtype_fields:
+            field = self._subtype_fields[type_][nested_obj.subtype]
+        else:
+            field = self._fields[type_]
 
-        if base['type'] == 'hangup':
-            base = self._nested_fields[schema]._serialize(nested_obj, attr, obj)
-            schema = self.hangup_schemas[base['cause']]
-
-        return self._nested_fields[schema]._serialize(nested_obj, attr, obj)
+        return field._serialize(nested_obj, attr, obj)
 
 
 queue_destination_schema = QueueDestinationSchema()
