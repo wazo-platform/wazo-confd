@@ -9,6 +9,7 @@ from marshmallow import EXCLUDE, Schema, fields, pre_load, validate
 from marshmallow.exceptions import ValidationError
 
 # DELETE ME WHEN marshmallow>=3.20: from here to the fields.Inferred.__init__ patch
+# Shared by all Inferred objects: assumes none mutates its attributes in place
 _INFERRED_STATE = dict(fields.Inferred().__dict__)
 
 
