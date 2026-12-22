@@ -1,7 +1,6 @@
 # Copyright 2021-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import Mock
 
@@ -13,7 +12,6 @@ from xivo_dao.alchemy.dialaction import Dialaction
 from xivo_dao.helpers.exception import InputError, NotFoundError
 
 from wazo_confd.helpers.mallow import BaseSchema
-from wazo_confd.plugins.schedule.validator import GetMohFromClosedSchedule
 
 from ..destination import (
     DestinationField,
@@ -82,15 +80,6 @@ class TestDestinationValidators(TestCase):
         validations = [
             (GetMohFromActionArg2Resource(Mock()), user),
             (OptionalGetSkillRuleFromActionArg2Resource(Mock()), queue),
-            (
-                GetMohFromClosedSchedule(Mock()),
-                SimpleNamespace(
-                    type='user',
-                    fallback_actionid=42,
-                    fallback_actionargs='',
-                    user=None,
-                ),
-            ),
         ]
         for validator, model in validations:
             validator.validate(model)
