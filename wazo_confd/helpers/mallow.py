@@ -8,6 +8,21 @@ from flask_restful import abort
 from marshmallow import EXCLUDE, Schema, fields, pre_load, validate
 from marshmallow.exceptions import ValidationError
 
+# DELETE ME WHEN marshmallow>=3.20: from here to the fields.Inferred.__init__ patch
+# Shared by all Inferred objects: assumes none mutates its attributes in place
+_INFERRED_STATE = dict(fields.Inferred().__dict__)
+
+
+def _inferred_init(self):
+    # Field.__init__ modifies the Field class, using up CPython type versions:
+    # Python 3.11 reads wrong attributes once they run out
+    self.__dict__.update(_INFERRED_STATE)
+    self._field_cache = {}
+
+
+# Each schema creation builds one Inferred per declared field
+fields.Inferred.__init__ = _inferred_init  # type: ignore[method-assign]
+
 
 class BaseSchema(Schema):
     def __init__(self, handle_error=True, *args, **kwargs):

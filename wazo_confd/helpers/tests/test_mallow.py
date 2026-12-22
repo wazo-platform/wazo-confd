@@ -4,9 +4,47 @@
 import unittest
 
 from hamcrest import assert_that, calling, equal_to, raises
-from marshmallow import ValidationError
+from marshmallow import ValidationError, fields
 
-from wazo_confd.helpers.mallow import AsteriskLine, AsteriskSection, StrictBoolean
+from wazo_confd.helpers.mallow import (
+    AsteriskLine,
+    AsteriskSection,
+    BaseSchema,
+    Nested,
+    StrictBoolean,
+)
+
+
+class _ChildSchema(BaseSchema):
+    name = fields.String()
+
+
+class _ParentSchema(BaseSchema):
+    id = fields.Integer()
+    child = Nested(_ChildSchema)
+
+
+# DELETE ME WHEN marshmallow>=3.20, with the fields.Inferred.__init__ patch
+class TestInferredField(unittest.TestCase):
+    def test_schema_creation_does_not_modify_the_field_class(self):
+        before = fields.Field._creation_index
+
+        _ParentSchema().dump({'id': 1, 'child': {'name': 'a'}})
+
+        assert_that(fields.Field._creation_index, equal_to(before))
+
+    def test_undeclared_fields_are_still_inferred(self):
+        class InferredSchema(BaseSchema):
+            class Meta:
+                fields = ('number', 'text')
+
+        schema = InferredSchema()
+
+        result = schema.dump({'number': 1, 'text': 'a'})
+
+        assert_that(dict(result), equal_to({'number': 1, 'text': 'a'}))
+        number, text = schema.fields['number'], schema.fields['text']
+        assert_that(number._field_cache is text._field_cache, equal_to(False))
 
 
 class TestStrictBolean(unittest.TestCase):
