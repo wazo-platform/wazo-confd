@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import json
+from collections.abc import Callable, Sequence
+from typing import Any
 
 from marshmallow import (
     EXCLUDE,
@@ -36,6 +38,22 @@ COMMAND_REGEX = r'^(?!(try)?system\()[a-zA-Z]{3,}\((.*)\)\Z'
 CONTEXT_REGEX = r'^[a-zA-Z0-9_-]{1,79}\Z'
 EXTEN_REGEX = r'^[0-9*#]{1,255}\Z'
 SKILL_RULE_VARIABLE_REGEX = r'^[^[;\|]+\Z'
+
+
+def flatten_nested(
+    field: str, names: Sequence[str], prefix: str | None = None
+) -> Callable[..., Any]:
+    prefix = prefix or field
+
+    @post_dump
+    def flatten(self: Schema, data: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
+        nested = data.pop(field, None)
+        if nested:
+            for name in names:
+                data[f'{prefix}_{name}'] = nested[name]
+        return data
+
+    return flatten
 
 
 class BaseDestinationSchema(Schema):
@@ -126,13 +144,9 @@ class CustomApplicationDestinationSchema(ApplicationDestinationSchema):
         'ApplicationSchema', only=['name'], attribute='application', dump_only=True
     )
 
-    @post_dump
-    def make_application_fields_flat(self, data, **kwargs):
-        if data.get('_application'):
-            data['application_name'] = data['_application']['name']
-
-        data.pop('_application', None)
-        return data
+    make_application_fields_flat = flatten_nested(
+        '_application', ['name'], prefix='application'
+    )
 
 
 class DISADestinationSchema(ApplicationDestinationSchema):
@@ -167,13 +181,7 @@ class ConferenceDestinationSchema(BaseDestinationSchema):
 
     conference = Nested('ConferenceSchema', only=['name'], dump_only=True)
 
-    @post_dump
-    def make_conference_fields_flat(self, data, **kwargs):
-        if data.get('conference'):
-            data['conference_name'] = data['conference']['name']
-
-        data.pop('conference', None)
-        return data
+    make_conference_fields_flat = flatten_nested('conference', ['name'])
 
 
 class CustomDestinationSchema(BaseDestinationSchema):
@@ -201,16 +209,9 @@ class GroupDestinationSchema(BaseDestinationSchema):
 
     group = Nested('GroupSchema', only=['label', 'name'], dump_only=True)
 
-    @post_dump
-    def make_group_fields_flat(self, data, **kwargs):
-        if data.get('group'):
-            # TODO(pc-m): Label was added in 21.04 group_name should be remove when we remove
-            #             the compatibility logic in group schema
-            data['group_name'] = data['group']['name']
-            data['group_label'] = data['group']['label']
-
-        data.pop('group', None)
-        return data
+    # TODO(pc-m): Label was added in 21.04 group_name should be remove when we remove
+    #             the compatibility logic in group schema
+    make_group_fields_flat = flatten_nested('group', ['name', 'label'])
 
 
 class HangupDestinationSchema(BaseDestinationSchema):
@@ -250,13 +251,7 @@ class IVRDestinationSchema(BaseDestinationSchema):
 
     ivr = Nested('IvrSchema', only=['name'], dump_only=True)
 
-    @post_dump
-    def make_ivr_fields_flat(self, data, **kwargs):
-        if data.get('ivr'):
-            data['ivr_name'] = data['ivr']['name']
-
-        data.pop('ivr', None)
-        return data
+    make_ivr_fields_flat = flatten_nested('ivr', ['name'])
 
 
 class NormalDestinationSchema(HangupDestinationSchema):
@@ -329,13 +324,7 @@ class QueueDestinationSchema(BaseDestinationSchema):
         )
         return data
 
-    @post_dump
-    def make_queue_fields_flat(self, data, **kwargs):
-        if data.get('queue'):
-            data['queue_label'] = data['queue']['label']
-
-        data.pop('queue', None)
-        return data
+    make_queue_fields_flat = flatten_nested('queue', ['label'])
 
     @validates_schema
     def _validate_skill_rule_variables(self, data, **kwargs):
@@ -392,13 +381,7 @@ class SwitchboardDestinationSchema(BaseDestinationSchema):
 
     switchboard = Nested('SwitchboardSchema', only=['name'], dump_only=True)
 
-    @post_dump
-    def make_switchboard_fields_flat(self, data, **kwargs):
-        if data.get('switchboard'):
-            data['switchboard_name'] = data['switchboard']['name']
-
-        data.pop('switchboard', None)
-        return data
+    make_switchboard_fields_flat = flatten_nested('switchboard', ['name'])
 
 
 class UserDestinationSchema(BaseDestinationSchema):
@@ -408,14 +391,7 @@ class UserDestinationSchema(BaseDestinationSchema):
 
     user = Nested('UserSchema', only=['firstname', 'lastname'], dump_only=True)
 
-    @post_dump
-    def make_user_fields_flat(self, data, **kwargs):
-        if data.get('user'):
-            data['user_firstname'] = data['user']['firstname']
-            data['user_lastname'] = data['user']['lastname']
-
-        data.pop('user', None)
-        return data
+    make_user_fields_flat = flatten_nested('user', ['firstname', 'lastname'])
 
     @pre_dump
     def separate_action(self, data, **kwargs):
@@ -471,13 +447,7 @@ class VoicemailDestinationSchema(BaseDestinationSchema):
         )
         return data
 
-    @post_dump
-    def make_voicemail_fields_flat(self, data, **kwargs):
-        if data.get('voicemail'):
-            data['voicemail_name'] = data['voicemail']['name']
-
-        data.pop('voicemail', None)
-        return data
+    make_voicemail_fields_flat = flatten_nested('voicemail', ['name'])
 
 
 class DestinationField(Nested):
