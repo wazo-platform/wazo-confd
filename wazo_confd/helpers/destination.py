@@ -567,12 +567,16 @@ class DestinationField(Nested):
         return self._nested_fields[schema]._serialize(nested_obj, attr, obj)
 
 
+queue_destination_schema = QueueDestinationSchema()
+user_destination_schema = UserDestinationSchema()
+
+
 class OptionalGetSkillRuleFromActionArg2Resource(Validator):
     def __init__(self, dao_get):
         self.dao_get = dao_get
 
     def validate(self, model):
-        destination = QueueDestinationSchema().dump(model)
+        destination = queue_destination_schema.dump(model)
         skill_rule_id = destination.get('skill_rule_id', None)
         if not skill_rule_id:
             return
@@ -588,7 +592,7 @@ class GetMohFromActionArg2Resource(Validator):
         self._dao_get = dao_get
 
     def validate(self, model):
-        destination = UserDestinationSchema().dump(model)
+        destination = user_destination_schema.dump(model)
         moh_uuid = destination.get('moh_uuid', None)
         if not moh_uuid:
             return
