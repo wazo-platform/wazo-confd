@@ -30,6 +30,9 @@ class ListSchema(BaseSchema):
         unknown = marshmallow.INCLUDE
 
 
+list_schema = ListSchema()
+
+
 class ConfdResource(ErrorCatchingResource):
     method_decorators = [
         auth_verifier.verify_tenant,
@@ -85,7 +88,7 @@ class ListResource(ConfdResource):
         return {'total': total, 'items': self.schema().dump(items, many=True)}
 
     def search_params(self):
-        return ListSchema().load(request.args)
+        return list_schema.load(request.args)
 
     def add_tenant_to_form(self, form):
         if not self._has_write_tenant_uuid():

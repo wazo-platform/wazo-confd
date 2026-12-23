@@ -52,9 +52,11 @@ class AsteriskConfigurationSchema(BaseSchema):
         return data['options']
 
 
+asterisk_configuration_schema = AsteriskConfigurationSchema()
+
+
 class AsteriskConfigurationList(ConfdResource):
     model = AsteriskFileVariable
-    schema = AsteriskConfigurationSchema
     section_name: str | None = None
 
     def __init__(self, service):
@@ -63,10 +65,10 @@ class AsteriskConfigurationList(ConfdResource):
 
     def get(self):
         options = self.service.list(self.section_name)
-        return self.schema().dump(options)
+        return asterisk_configuration_schema.dump(options)
 
     def put(self):
-        form = self.schema().load(request.get_json(force=True))
+        form = asterisk_configuration_schema.load(request.get_json(force=True))
         variables = [self.model(**option) for option in form]
         self.service.edit(self.section_name, variables)
         return '', 204

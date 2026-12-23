@@ -1,4 +1,4 @@
-# Copyright 2017-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2017-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from marshmallow import fields, post_dump, post_load, pre_dump
@@ -61,12 +61,15 @@ class UserDestinationSchema(BaseDestinationSchema):
         return data
 
 
+user_destination_schema = UserDestinationSchema()
+
+
 class GetMohFromClosedSchedule(Validator):
     def __init__(self, dao_get):
         self._dao_get = dao_get
 
     def validate(self, model):
-        destination = UserDestinationSchema().dump(model)
+        destination = user_destination_schema.dump(model)
         moh_uuid = destination.get('moh_uuid', None)
         if not moh_uuid:
             return

@@ -1,15 +1,17 @@
-# Copyright 2020-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2020-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import gzip
 import json
 import tempfile
 import unittest
+from unittest.mock import Mock
 
 from hamcrest import assert_that, calling, equal_to, has_properties
+from marshmallow.fields import Field
 from wazo_test_helpers.hamcrest.raises import raises
 
-from ..asterisk import PJSIPDoc, PJSIPDocError
+from ..asterisk import AsteriskConfigurationList, PJSIPDoc, PJSIPDocError
 
 VALID_BODY = {
     'endpoint': {
@@ -86,3 +88,16 @@ class TestPJSIPDoc(unittest.TestCase):
                     )
                 ),
             )
+
+
+class TestAsteriskConfigurationList(unittest.TestCase):
+    def test_get_creates_no_field(self):
+        service = Mock()
+        service.list.return_value = [{'key': 'a', 'value': '1'}]
+        AsteriskConfigurationList(service).get()
+
+        before = Field._creation_index
+        result = AsteriskConfigurationList(service).get()
+
+        assert_that(result, equal_to({'options': {'a': '1'}}))
+        assert_that(Field._creation_index - before, equal_to(0))

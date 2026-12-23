@@ -521,9 +521,19 @@ class DestinationField(Nested):
     def __init__(self, **kwargs):
         # FIXME(sileht): I'm not sure validation works here...
         # This of dynamic nesterd stuffs should not done like this.
-        self.kwargs = kwargs
-        self.kwargs["unknown"] = EXCLUDE
-        super().__init__(BaseDestinationSchema, **self.kwargs)
+        kwargs["unknown"] = EXCLUDE
+        super().__init__(BaseDestinationSchema, **kwargs)
+        # Built once: creating fields on each load and dump is slow and uses up
+        # CPython type versions. Shared by the copies of this field.
+        self._nested_fields = {
+            schema: Nested(schema, **kwargs)
+            for schemas in (
+                self.destination_schemas,
+                self.application_schemas,
+                self.hangup_schemas,
+            )
+            for schema in schemas.values()
+        }
 
     def _deserialize(self, value, attr, data, partial=None, **kwargs):
         self.schema.context = self.context
@@ -531,18 +541,14 @@ class DestinationField(Nested):
         schema = self.destination_schemas[base['type']]
 
         if base['type'] == 'application':
-            base = Nested(schema, **self.kwargs)._deserialize(
-                value, attr, data, **kwargs
-            )
+            base = self._nested_fields[schema]._deserialize(value, attr, data, **kwargs)
             schema = self.application_schemas[base['subtype']]
 
         if base['type'] == 'endcall':
-            base = Nested(schema, **self.kwargs)._deserialize(
-                value, attr, data, **kwargs
-            )
+            base = self._nested_fields[schema]._deserialize(value, attr, data, **kwargs)
             schema = self.hangup_schemas[base['subtype']]
 
-        return Nested(schema, **self.kwargs)._deserialize(value, attr, data, **kwargs)
+        return self._nested_fields[schema]._deserialize(value, attr, data, **kwargs)
 
     def _serialize(self, nested_obj, attr, obj):  # type: ignore[override]
         base = super()._serialize(nested_obj, attr, obj)
@@ -551,14 +557,18 @@ class DestinationField(Nested):
         schema = self.destination_schemas[base['type']]
 
         if base['type'] == 'application':
-            base = Nested(schema, **self.kwargs)._serialize(nested_obj, attr, obj)
+            base = self._nested_fields[schema]._serialize(nested_obj, attr, obj)
             schema = self.application_schemas[base['application']]
 
         if base['type'] == 'hangup':
-            base = Nested(schema, **self.kwargs)._serialize(nested_obj, attr, obj)
+            base = self._nested_fields[schema]._serialize(nested_obj, attr, obj)
             schema = self.hangup_schemas[base['cause']]
 
-        return Nested(schema, **self.kwargs)._serialize(nested_obj, attr, obj)
+        return self._nested_fields[schema]._serialize(nested_obj, attr, obj)
+
+
+queue_destination_schema = QueueDestinationSchema()
+user_destination_schema = UserDestinationSchema()
 
 
 class OptionalGetSkillRuleFromActionArg2Resource(Validator):
@@ -566,7 +576,7 @@ class OptionalGetSkillRuleFromActionArg2Resource(Validator):
         self.dao_get = dao_get
 
     def validate(self, model):
-        destination = QueueDestinationSchema().dump(model)
+        destination = queue_destination_schema.dump(model)
         skill_rule_id = destination.get('skill_rule_id', None)
         if not skill_rule_id:
             return
@@ -582,7 +592,7 @@ class GetMohFromActionArg2Resource(Validator):
         self._dao_get = dao_get
 
     def validate(self, model):
-        destination = UserDestinationSchema().dump(model)
+        destination = user_destination_schema.dump(model)
         moh_uuid = destination.get('moh_uuid', None)
         if not moh_uuid:
             return
