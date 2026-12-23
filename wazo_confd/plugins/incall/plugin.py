@@ -1,8 +1,9 @@
-# Copyright 2016-2022 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from .middleware import IncallMiddleWare
 from .resource import IncallItem, IncallList
+from .schema import IncallSchema
 from .service import build_service
 
 
@@ -13,6 +14,7 @@ class Plugin:
         service = build_service()
         incall_middleware = IncallMiddleWare(service)
         middleware_handle.register('incall', incall_middleware)
+        schema = IncallSchema()
 
         api.add_resource(
             IncallList,
@@ -20,6 +22,7 @@ class Plugin:
             resource_class_args=(
                 service,
                 incall_middleware,
+                schema,
             ),
         )
 
@@ -30,5 +33,6 @@ class Plugin:
             resource_class_args=(
                 service,
                 incall_middleware,
+                schema,
             ),
         )

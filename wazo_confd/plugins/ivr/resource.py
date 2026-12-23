@@ -1,4 +1,4 @@
-# Copyright 2016-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from flask import url_for
@@ -7,12 +7,9 @@ from xivo_dao.alchemy.ivr import IVR
 from wazo_confd.auth import required_acl
 from wazo_confd.helpers.restful import ItemResource, ListResource
 
-from .schema import IvrSchema
-
 
 class IvrList(ListResource):
     model = IVR
-    schema = IvrSchema
 
     def build_headers(self, ivr):
         return {'Location': url_for('ivr', id=ivr.id, _external=True)}
@@ -27,7 +24,6 @@ class IvrList(ListResource):
 
 
 class IvrItem(ItemResource):
-    schema = IvrSchema
     has_tenant_uuid = True
 
     @required_acl('confd.ivr.{id}.read')

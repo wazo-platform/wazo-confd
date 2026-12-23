@@ -12,27 +12,14 @@ from wazo_confd.helpers.restful import (
     is_recursive,
 )
 
-from .schema import (
-    UserDirectorySchema,
-    UserLinePresenceSchema,
-    UserListItemSchema,
-    UserSchema,
-    UserSummarySchema,
-)
-
 
 class UserList(ListResource):
     model = User
-    schema = UserListItemSchema
-    view_schemas = {
-        'directory': UserDirectorySchema,
-        'summary': UserSummarySchema,
-        'line_presence': UserLinePresenceSchema,
-    }
 
-    def __init__(self, service, middleware):
-        super().__init__(service)
+    def __init__(self, service, middleware, schema, view_schemas):
+        super().__init__(service, schema)
         self._middleware = middleware
+        self._view_schemas = view_schemas
 
     def build_headers(self, user):
         return {'Location': url_for('users', id=user['id'], _external=True)}
@@ -51,17 +38,16 @@ class UserList(ListResource):
         params = self.search_params()
         tenant_uuids = self._build_tenant_list(params)
         view = params.get('view')
-        schema = self.view_schemas.get(view, UserSchema)
+        schema = self._view_schemas.get(view, self.get_schema())
         result = self.service.search_collated(params, tenant_uuids)
-        return {'total': result.total, 'items': schema().dump(result.items, many=True)}
+        return {'total': result.total, 'items': schema.dump(result.items, many=True)}
 
 
 class UserItem(ItemResource):
-    schema = UserSchema
     has_tenant_uuid = True
 
-    def __init__(self, service, middleware):
-        super().__init__(service)
+    def __init__(self, service, middleware, schema):
+        super().__init__(service, schema)
         self._middleware = middleware
 
     @required_acl('confd.users.{id}.read')
