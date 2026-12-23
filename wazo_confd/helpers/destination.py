@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import json
+from collections.abc import Callable, Sequence
+from typing import Any
 
 from marshmallow import (
     EXCLUDE,
@@ -36,6 +38,52 @@ COMMAND_REGEX = r'^(?!(try)?system\()[a-zA-Z]{3,}\((.*)\)\Z'
 CONTEXT_REGEX = r'^[a-zA-Z0-9_-]{1,79}\Z'
 EXTEN_REGEX = r'^[0-9*#]{1,255}\Z'
 SKILL_RULE_VARIABLE_REGEX = r'^[^[;\|]+\Z'
+
+
+def flatten_nested(
+    field: str, names: Sequence[str], prefix: str | None = None
+) -> Callable[..., Any]:
+    prefix = prefix or field
+
+    @post_dump
+    def flatten(self: Schema, data: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
+        nested = data.pop(field, None)
+        if nested:
+            for name in names:
+                data[f'{prefix}_{name}'] = nested[name]
+        return data
+
+    return flatten
+
+
+def split_queue_options(
+    actionarg2: str | None,
+) -> tuple[str | None, int | None, dict[str, str] | None]:
+    options = actionarg2.split(';') if actionarg2 else []
+    ring_time = None
+    skill_rule_id = None
+    variables = None
+    if len(options) == 1:
+        ring_time = options[0] or None
+    elif len(options) == 2:  # id is always bound with variables
+        skill_rule_id = int(options[0])
+        variables = options[1]
+    elif len(options) == 3:
+        ring_time = options[0]
+        skill_rule_id = int(options[1])
+        variables = options[2]
+
+    if not variables:
+        return ring_time, skill_rule_id, None
+    # dialplan interpret comma ...
+    return ring_time, skill_rule_id, json.loads(variables.replace('|', ','))
+
+
+def split_user_options(actionarg2: str | None) -> tuple[str | None, str | None]:
+    options = actionarg2.split(';') if actionarg2 else []
+    ring_time = options[0] or None if options else None
+    moh_uuid = options[1] if len(options) > 1 else None
+    return ring_time, moh_uuid
 
 
 class BaseDestinationSchema(Schema):
@@ -126,13 +174,9 @@ class CustomApplicationDestinationSchema(ApplicationDestinationSchema):
         'ApplicationSchema', only=['name'], attribute='application', dump_only=True
     )
 
-    @post_dump
-    def make_application_fields_flat(self, data, **kwargs):
-        if data.get('_application'):
-            data['application_name'] = data['_application']['name']
-
-        data.pop('_application', None)
-        return data
+    make_application_fields_flat = flatten_nested(
+        '_application', ['name'], prefix='application'
+    )
 
 
 class DISADestinationSchema(ApplicationDestinationSchema):
@@ -167,13 +211,7 @@ class ConferenceDestinationSchema(BaseDestinationSchema):
 
     conference = Nested('ConferenceSchema', only=['name'], dump_only=True)
 
-    @post_dump
-    def make_conference_fields_flat(self, data, **kwargs):
-        if data.get('conference'):
-            data['conference_name'] = data['conference']['name']
-
-        data.pop('conference', None)
-        return data
+    make_conference_fields_flat = flatten_nested('conference', ['name'])
 
 
 class CustomDestinationSchema(BaseDestinationSchema):
@@ -201,16 +239,9 @@ class GroupDestinationSchema(BaseDestinationSchema):
 
     group = Nested('GroupSchema', only=['label', 'name'], dump_only=True)
 
-    @post_dump
-    def make_group_fields_flat(self, data, **kwargs):
-        if data.get('group'):
-            # TODO(pc-m): Label was added in 21.04 group_name should be remove when we remove
-            #             the compatibility logic in group schema
-            data['group_name'] = data['group']['name']
-            data['group_label'] = data['group']['label']
-
-        data.pop('group', None)
-        return data
+    # TODO(pc-m): Label was added in 21.04 group_name should be remove when we remove
+    #             the compatibility logic in group schema
+    make_group_fields_flat = flatten_nested('group', ['name', 'label'])
 
 
 class HangupDestinationSchema(BaseDestinationSchema):
@@ -250,13 +281,7 @@ class IVRDestinationSchema(BaseDestinationSchema):
 
     ivr = Nested('IvrSchema', only=['name'], dump_only=True)
 
-    @post_dump
-    def make_ivr_fields_flat(self, data, **kwargs):
-        if data.get('ivr'):
-            data['ivr_name'] = data['ivr']['name']
-
-        data.pop('ivr', None)
-        return data
+    make_ivr_fields_flat = flatten_nested('ivr', ['name'])
 
 
 class NormalDestinationSchema(HangupDestinationSchema):
@@ -286,26 +311,11 @@ class QueueDestinationSchema(BaseDestinationSchema):
 
     @pre_dump
     def separate_action(self, data, **kwargs):
-        options = data.actionarg2.split(';') if data.actionarg2 else []
-        data.ring_time = None
-        data.skill_rule_id = None
-        data.skill_rule_variables = None
-        _skill_rule_variables = None
-        if len(options) == 1:
-            data.ring_time = options[0] or None
-        elif len(options) == 2:  # id is always bound with variables
-            data.skill_rule_id = options[0]
-            _skill_rule_variables = options[1] or None
-        elif len(options) == 3:
-            data.ring_time = options[0]
-            data.skill_rule_id = options[1]
-            _skill_rule_variables = options[2] or None
-
-        if _skill_rule_variables:
-            _skill_rule_variables = _skill_rule_variables.replace(
-                '|', ','
-            )  # dialplan interpret comma ...
-            data.skill_rule_variables = json.loads(_skill_rule_variables)
+        (
+            data.ring_time,
+            data.skill_rule_id,
+            data.skill_rule_variables,
+        ) = split_queue_options(data.actionarg2)
         return data
 
     @post_load
@@ -329,13 +339,7 @@ class QueueDestinationSchema(BaseDestinationSchema):
         )
         return data
 
-    @post_dump
-    def make_queue_fields_flat(self, data, **kwargs):
-        if data.get('queue'):
-            data['queue_label'] = data['queue']['label']
-
-        data.pop('queue', None)
-        return data
+    make_queue_fields_flat = flatten_nested('queue', ['label'])
 
     @validates_schema
     def _validate_skill_rule_variables(self, data, **kwargs):
@@ -392,13 +396,7 @@ class SwitchboardDestinationSchema(BaseDestinationSchema):
 
     switchboard = Nested('SwitchboardSchema', only=['name'], dump_only=True)
 
-    @post_dump
-    def make_switchboard_fields_flat(self, data, **kwargs):
-        if data.get('switchboard'):
-            data['switchboard_name'] = data['switchboard']['name']
-
-        data.pop('switchboard', None)
-        return data
+    make_switchboard_fields_flat = flatten_nested('switchboard', ['name'])
 
 
 class UserDestinationSchema(BaseDestinationSchema):
@@ -408,27 +406,11 @@ class UserDestinationSchema(BaseDestinationSchema):
 
     user = Nested('UserSchema', only=['firstname', 'lastname'], dump_only=True)
 
-    @post_dump
-    def make_user_fields_flat(self, data, **kwargs):
-        if data.get('user'):
-            data['user_firstname'] = data['user']['firstname']
-            data['user_lastname'] = data['user']['lastname']
-
-        data.pop('user', None)
-        return data
+    make_user_fields_flat = flatten_nested('user', ['firstname', 'lastname'])
 
     @pre_dump
     def separate_action(self, data, **kwargs):
-        options = data.actionarg2.split(';') if data.actionarg2 else []
-        data.ring_time = None
-        data.moh_uuid = None
-
-        if len(options) > 0:
-            data.ring_time = options[0] or None
-
-        if len(options) > 1:  # id is always bound with variables
-            data.moh_uuid = options[1]
-
+        data.ring_time, data.moh_uuid = split_user_options(data.actionarg2)
         return data
 
     @post_load
@@ -471,104 +453,71 @@ class VoicemailDestinationSchema(BaseDestinationSchema):
         )
         return data
 
-    @post_dump
-    def make_voicemail_fields_flat(self, data, **kwargs):
-        if data.get('voicemail'):
-            data['voicemail_name'] = data['voicemail']['name']
-
-        data.pop('voicemail', None)
-        return data
+    make_voicemail_fields_flat = flatten_nested('voicemail', ['name'])
 
 
 class DestinationField(Nested):
-    application_schemas = {
-        'callback_disa': CallBackDISADestinationSchema,
-        'callbackdisa': CallBackDISADestinationSchema,
-        'custom': CustomApplicationDestinationSchema,
-        'directory': DirectoryDestinationSchema,
-        'disa': DISADestinationSchema,
-        'fax_to_mail': FaxToMailDestinationSchema,
-        'faxtomail': FaxToMailDestinationSchema,
-        'voicemail': VoicemailMainDestinationSchema,
-        'voicemailmain': VoicemailMainDestinationSchema,
+    # Built once: creating fields on each load and dump is slow and uses up
+    # CPython type versions. The keys are the database names.
+    _fields = {
+        'application': Nested(ApplicationDestinationSchema),
+        'conference': Nested(ConferenceDestinationSchema),
+        'custom': Nested(CustomDestinationSchema),
+        'extension': Nested(ExtensionDestinationSchema),
+        'group': Nested(GroupDestinationSchema),
+        'endcall': Nested(HangupDestinationSchema),
+        'ivr': Nested(IVRDestinationSchema),
+        'none': Nested(NoneDestinationSchema),
+        'outcall': Nested(OutcallDestinationSchema),
+        'queue': Nested(QueueDestinationSchema),
+        'sound': Nested(SoundDestinationSchema),
+        'switchboard': Nested(SwitchboardDestinationSchema),
+        'user': Nested(UserDestinationSchema),
+        'voicemail': Nested(VoicemailDestinationSchema),
     }
 
-    hangup_schemas = {
-        'busy': BusyDestinationSchema,
-        'congestion': CongestionDestinationSchema,
-        'normal': NormalDestinationSchema,
-        'hangup': NormalDestinationSchema,
-    }
-
-    destination_schemas = {
-        'application': ApplicationDestinationSchema,
-        'conference': ConferenceDestinationSchema,
-        'custom': CustomDestinationSchema,
-        'extension': ExtensionDestinationSchema,
-        'group': GroupDestinationSchema,
-        'hangup': HangupDestinationSchema,
-        'endcall': HangupDestinationSchema,
-        'ivr': IVRDestinationSchema,
-        'none': NoneDestinationSchema,
-        'outcall': OutcallDestinationSchema,
-        'queue': QueueDestinationSchema,
-        'sound': SoundDestinationSchema,
-        'switchboard': SwitchboardDestinationSchema,
-        'user': UserDestinationSchema,
-        'voicemail': VoicemailDestinationSchema,
+    _subtype_fields = {
+        'application': {
+            'callbackdisa': Nested(CallBackDISADestinationSchema),
+            'custom': Nested(CustomApplicationDestinationSchema),
+            'directory': Nested(DirectoryDestinationSchema),
+            'disa': Nested(DISADestinationSchema),
+            'faxtomail': Nested(FaxToMailDestinationSchema),
+            'voicemailmain': Nested(VoicemailMainDestinationSchema),
+        },
+        'endcall': {
+            'busy': Nested(BusyDestinationSchema),
+            'congestion': Nested(CongestionDestinationSchema),
+            'hangup': Nested(NormalDestinationSchema),
+        },
     }
 
     def __init__(self, **kwargs):
-        # FIXME(sileht): I'm not sure validation works here...
-        # This of dynamic nesterd stuffs should not done like this.
-        kwargs["unknown"] = EXCLUDE
         super().__init__(BaseDestinationSchema, **kwargs)
-        # Built once: creating fields on each load and dump is slow and uses up
-        # CPython type versions. Shared by the copies of this field.
-        self._nested_fields = {
-            schema: Nested(schema, **kwargs)
-            for schemas in (
-                self.destination_schemas,
-                self.application_schemas,
-                self.hangup_schemas,
-            )
-            for schema in schemas.values()
-        }
 
     def _deserialize(self, value, attr, data, partial=None, **kwargs):
-        self.schema.context = self.context
         base = super()._deserialize(value, attr, data, partial=partial, **kwargs)
-        schema = self.destination_schemas[base['type']]
+        type_ = base['type']
+        field = self._fields[type_]
 
-        if base['type'] == 'application':
-            base = self._nested_fields[schema]._deserialize(value, attr, data, **kwargs)
-            schema = self.application_schemas[base['subtype']]
+        if type_ in self._subtype_fields:
+            # Its errors are those of a missing or unknown subtype
+            base = field._deserialize(value, attr, data, **kwargs)
+            field = self._subtype_fields[type_][base['subtype']]
 
-        if base['type'] == 'endcall':
-            base = self._nested_fields[schema]._deserialize(value, attr, data, **kwargs)
-            schema = self.hangup_schemas[base['subtype']]
-
-        return self._nested_fields[schema]._deserialize(value, attr, data, **kwargs)
+        return field._deserialize(value, attr, data, **kwargs)
 
     def _serialize(self, nested_obj, attr, obj):  # type: ignore[override]
-        base = super()._serialize(nested_obj, attr, obj)
-        if not base:
-            return base
-        schema = self.destination_schemas[base['type']]
+        if nested_obj is None:
+            return None
 
-        if base['type'] == 'application':
-            base = self._nested_fields[schema]._serialize(nested_obj, attr, obj)
-            schema = self.application_schemas[base['application']]
+        type_ = nested_obj.type
+        if type_ in self._subtype_fields:
+            field = self._subtype_fields[type_][nested_obj.subtype]
+        else:
+            field = self._fields[type_]
 
-        if base['type'] == 'hangup':
-            base = self._nested_fields[schema]._serialize(nested_obj, attr, obj)
-            schema = self.hangup_schemas[base['cause']]
-
-        return self._nested_fields[schema]._serialize(nested_obj, attr, obj)
-
-
-queue_destination_schema = QueueDestinationSchema()
-user_destination_schema = UserDestinationSchema()
+        return field._serialize(nested_obj, attr, obj)
 
 
 class OptionalGetSkillRuleFromActionArg2Resource(Validator):
@@ -576,8 +525,7 @@ class OptionalGetSkillRuleFromActionArg2Resource(Validator):
         self.dao_get = dao_get
 
     def validate(self, model):
-        destination = queue_destination_schema.dump(model)
-        skill_rule_id = destination.get('skill_rule_id', None)
+        _, skill_rule_id, _ = split_queue_options(model.actionarg2)
         if not skill_rule_id:
             return
         try:
@@ -592,8 +540,7 @@ class GetMohFromActionArg2Resource(Validator):
         self._dao_get = dao_get
 
     def validate(self, model):
-        destination = user_destination_schema.dump(model)
-        moh_uuid = destination.get('moh_uuid', None)
+        _, moh_uuid = split_user_options(model.actionarg2)
         if not moh_uuid:
             return
 
